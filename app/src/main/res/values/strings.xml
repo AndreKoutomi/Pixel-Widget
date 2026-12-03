@@ -1,4 +1,45 @@
 <resources>
     <string name="app_name">Pixel Widget</string>
     <string name="widget_description">Widgets d\'horloge personnalisables pour votre écran d\'accueil</string>
+
+    <!-- Navigation & Hub -->
+    <string name="hub_home_screen">Écran d\'accueil</string>
+    <string name="hub_apply">Appliquer</string>
+    <string name="hub_applied">Appliqué sur l\'écran</string>
+    <string name="hub_save_changes">Enregistrer les modifications</string>
+    <string name="hub_add_to_screen">Ajouter à l\'écran</string>
+    <string name="hub_saving">Enregistrement…</string>
+
+    <!-- Menu Rows -->
+    <string name="menu_presets_title">Préréglages prêts à l\'emploi</string>
+    <string name="menu_presets_subtitle">8 thèmes complets applicables en 1 tap</string>
+    <string name="menu_style_title">Style d\'horloge</string>
+    <string name="menu_fonts_title">Police et graisse</string>
+    <string name="menu_colors_title">Couleurs Monet</string>
+    <string name="menu_layout_title">Disposition et taille</string>
+    <string name="menu_weather_title">Météo en direct</string>
+    <string name="menu_options_title">Options et système</string>
+    <string name="menu_updates_title">Mises à jour</string>
+    <string name="menu_about_title">À propos et mentions légales</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Bienvenue dans Pixel Widget</string>
+    <string name="onboarding_subtitle">Configurez votre widget Material Expressive en 2 étapes rapides.</string>
+    <string name="onboarding_step1_title">1. Placer votre premier widget</string>
+    <string name="onboarding_step1_desc">Ajoutez le widget Pixel Widget directement sur votre écran d\'accueil en un tap.</string>
+    <string name="onboarding_step1_action">Placer le widget</string>
+    <string name="onboarding_step2_title">2. Actualisation exacte de l\'heure</string>
+    <string name="onboarding_step2_desc">Autorisez les alarmes exactes et désactivez la restriction de batterie pour que l\'heure ne retarde jamais.</string>
+    <string name="onboarding_alarm_ok">Alarmes exactes autorisées</string>
+    <string name="onboarding_alarm_fix">Autoriser les alarmes</string>
+    <string name="onboarding_battery_ok">Batterie sans restriction</string>
+    <string name="onboarding_battery_fix">Optimiser la batterie</string>
+    <string name="onboarding_done">Commencer</string>
+    <string name="onboarding_skip">Passer</string>
+
+    <!-- Export / Import JSON -->
+    <string name="backup_title">Sauvegarde &amp; partage (JSON)</string>
+    <string name="backup_desc">Exportez votre configuration actuelle en fichier .json ou importez un thème existant.</string>
+    <string name="backup_export">Exporter (.json)</string>
+    <string name="backup_import">Importer (.json)</string>
 </resources>

@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Pixel Widget</string>
+    <string name="widget_description">Customizable Material Expressive clock &amp; weather widgets for your home screen</string>
+
+    <!-- Navigation & Hub -->
+    <string name="hub_home_screen">Home screen</string>
+    <string name="hub_apply">Apply</string>
+    <string name="hub_applied">Applied to home screen</string>
+    <string name="hub_save_changes">Save changes</string>
+    <string name="hub_add_to_screen">Add to home screen</string>
+    <string name="hub_saving">Saving…</string>
+
+    <!-- Menu Rows -->
+    <string name="menu_presets_title">Ready-to-use Presets</string>
+    <string name="menu_presets_subtitle">8 curated full themes in 1 tap</string>
+    <string name="menu_style_title">Clock style</string>
+    <string name="menu_fonts_title">Font &amp; weight</string>
+    <string name="menu_colors_title">Monet colors</string>
+    <string name="menu_layout_title">Layout &amp; size</string>
+    <string name="menu_weather_title">Live weather</string>
+    <string name="menu_options_title">Options &amp; system</string>
+    <string name="menu_updates_title">Updates</string>
+    <string name="menu_about_title">About &amp; legal</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to Pixel Widget</string>
+    <string name="onboarding_subtitle">Set up your Material Expressive widget in 2 quick steps.</string>
+    <string name="onboarding_step1_title">1. Place your first widget</string>
+    <string name="onboarding_step1_desc">Add Pixel Widget directly to your home screen in one tap.</string>
+    <string name="onboarding_step1_action">Place widget</string>
+    <string name="onboarding_step2_title">2. Exact clock refresh</string>
+    <string name="onboarding_step2_desc">Allow exact alarms and unrestricted battery so your clock widget never lags behind.</string>
+    <string name="onboarding_alarm_ok">Exact alarms allowed</string>
+    <string name="onboarding_alarm_fix">Allow exact alarms</string>
+    <string name="onboarding_battery_ok">Unrestricted battery</string>
+    <string name="onboarding_battery_fix">Disable battery limit</string>
+    <string name="onboarding_done">Get started</string>
+    <string name="onboarding_skip">Skip</string>
+
+    <!-- Export / Import JSON -->
+    <string name="backup_title">Backup &amp; share (JSON)</string>
+    <string name="backup_desc">Export your current widget style as a .json file or import a saved configuration.</string>
+    <string name="backup_export">Export (.json)</string>
+    <string name="backup_import">Import (.json)</string>
+</resources>

@@ -327,10 +327,15 @@ object WallpaperAdaptiveColorEngine {
     context: Context,
     analysis: WallpaperZoneAnalysis,
     monet: SystemMonetPalette = readSystemMonetPalette(context),
+  ): List<MonetAdaptiveSwatch> = buildAdaptiveMonetGroups(analysis, monet)
+
+  fun buildAdaptiveMonetGroups(
+    analysis: WallpaperZoneAnalysis,
+    monet: SystemMonetPalette,
   ): List<MonetAdaptiveSwatch> {
     val opaqueBackdrop = ColorUtils.setAlphaComponent(analysis.backdropColor, 255)
     return MonetColorGroup.entries.map { group ->
-      val resolved = resolveMonetGroupColors(context, group, analysis, monet)
+      val resolved = resolveMonetGroupColors(group, analysis, monet)
       val contrast = ColorUtils.calculateContrast(resolved.primary.toArgb(), opaqueBackdrop)
       MonetAdaptiveSwatch(
         group = group,
@@ -352,6 +357,12 @@ object WallpaperAdaptiveColorEngine {
     group: MonetColorGroup,
     analysis: WallpaperZoneAnalysis,
     monet: SystemMonetPalette = readSystemMonetPalette(context),
+  ): LockClockColors = resolveMonetGroupColors(group, analysis, monet)
+
+  fun resolveMonetGroupColors(
+    group: MonetColorGroup,
+    analysis: WallpaperZoneAnalysis,
+    monet: SystemMonetPalette,
   ): LockClockColors {
     val backdrop = ColorUtils.setAlphaComponent(analysis.backdropColor, 255)
     val whiteContrast = ColorUtils.calculateContrast(android.graphics.Color.WHITE, backdrop)

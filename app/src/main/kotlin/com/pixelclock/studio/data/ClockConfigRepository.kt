@@ -3,6 +3,7 @@ package com.pixelclock.studio.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -29,6 +30,14 @@ class ClockConfigRepository(private val context: Context) {
   private val savedPresetsKey = stringPreferencesKey("saved_presets_json")
   private val pendingPinConfigKey = stringPreferencesKey("pending_pin_config_json")
   private val weatherSnapshotKey = stringPreferencesKey("weather_snapshot_json")
+  private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
+
+  private val prettyJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+    coerceInputValues = true
+    prettyPrint = true
+  }
 
   private fun widgetKey(appWidgetId: Int) = stringPreferencesKey("widget_config_$appWidgetId")
 
@@ -142,6 +151,27 @@ class ClockConfigRepository(private val context: Context) {
   suspend fun removeWidgetConfig(appWidgetId: Int) {
     context.clockDataStore.edit { prefs ->
       prefs.remove(widgetKey(appWidgetId))
+    }
+  }
+
+  suspend fun isOnboardingDone(): Boolean {
+    val prefs = context.clockDataStore.data.first()
+    return prefs[onboardingDoneKey] == true
+  }
+
+  suspend fun setOnboardingDone(done: Boolean) {
+    context.clockDataStore.edit { prefs ->
+      prefs[onboardingDoneKey] = done
+    }
+  }
+
+  fun exportConfigJson(config: ClockWidgetConfig): String {
+    return prettyJson.encodeToString(config)
+  }
+
+  fun importConfigJson(raw: String): Result<ClockWidgetConfig> {
+    return runCatching {
+      json.decodeFromString<ClockWidgetConfig>(raw.trim())
     }
   }
 }

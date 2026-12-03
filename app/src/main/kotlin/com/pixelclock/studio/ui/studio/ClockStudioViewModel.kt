@@ -50,6 +50,7 @@ import kotlinx.coroutines.withContext
 
 enum class StudioSection(val title: String) {
   HUB("Pixel Widget"),
+  PRESETS("Préréglages"),
   STYLE("Style d'horloge"),
   FONT("Police et graisse"),
   COLOR("Couleurs et fond"),
@@ -91,6 +92,7 @@ data class ClockStudioUiState(
   val isDownloadingUpdate: Boolean = false,
   val downloadProgress: Float = 0f,
   val updateStatusText: String? = null,
+  val showOnboarding: Boolean = false,
   val statusMessage: String? = null,
 ) {
   val hasUnsavedChanges: Boolean get() = currentConfig != savedConfig
@@ -111,6 +113,53 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
     loadInitialSavedConfig()
     loadAndRefreshWeather()
     checkForAppUpdate(silent = true)
+    viewModelScope.launch {
+      val done = repository.isOnboardingDone()
+      if (!done) {
+        _uiState.update { it.copy(showOnboarding = true) }
+      }
+    }
+  }
+
+  fun dismissOnboarding() {
+    _uiState.update { it.copy(showOnboarding = false) }
+    viewModelScope.launch {
+      repository.setOnboardingDone(true)
+    }
+  }
+
+  fun applyCuratedPreset(preset: ClockWidgetConfig) {
+    mutateAndSyncLive(
+      statusMessageOnPlaced = "Préréglage « ${preset.name} » appliqué",
+    ) { current ->
+      preset.copy(
+        id = current.id,
+        weatherUnit = current.weatherUnit,
+        cityLabel = current.cityLabel,
+      )
+    }
+  }
+
+  fun exportCurrentConfigJson(): String {
+    return repository.exportConfigJson(_uiState.value.currentConfig)
+  }
+
+  fun importConfigJson(rawJson: String): Boolean {
+    val parsed = repository.importConfigJson(rawJson)
+    return parsed.fold(
+      onSuccess = { imported ->
+        mutateAndSyncLive(
+          statusMessageOnPlaced = "Configuration importée et appliquée",
+        ) { current ->
+          imported.copy(id = current.id)
+        }
+        true
+      },
+      onFailure = {
+        _uiState.update { it.copy(statusMessage = "JSON invalide : impossible d'importer") }
+        false
+      },
+    )
   }
 
   private fun currentVersionName(): String {

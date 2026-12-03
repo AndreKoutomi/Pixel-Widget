@@ -101,6 +101,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -122,6 +123,8 @@ import com.pixelclock.studio.model.ClockOrientation
 import com.pixelclock.studio.model.ClockStyle
 import com.pixelclock.studio.model.ClockWeight
 import com.pixelclock.studio.model.ClockWidgetConfig
+import com.pixelclock.studio.model.CuratedClockPresets
+import com.pixelclock.studio.model.CuratedPresetEntry
 import com.pixelclock.studio.model.FontGroup
 import com.pixelclock.studio.model.MonetColorGroup
 import com.pixelclock.studio.model.WidgetTapAction
@@ -332,6 +335,14 @@ fun ClockStudioScreen(
                 .weight(1f),
             ) {
               when (section) {
+                StudioSection.PRESETS -> PresetsGallerySheet(
+                  currentConfig = uiState.currentConfig,
+                  wallpaperAnalysis = wallpaperAnalysis,
+                  weather = uiState.weather,
+                  now = now,
+                  onSelectPreset = viewModel::applyCuratedPreset,
+                )
+
                 StudioSection.STYLE -> StyleGridSheet(
                   selectedStyle = uiState.currentConfig.style,
                   weather = uiState.weather,
@@ -403,6 +414,8 @@ fun ClockStudioScreen(
                   onDropShadow = viewModel::updateDropShadow,
                   onShadowIntensity = viewModel::updateShadowIntensity,
                   onTapActionChange = viewModel::updateTapAction,
+                  onExportJson = viewModel::exportCurrentConfigJson,
+                  onImportJson = viewModel::importConfigJson,
                 )
 
                 StudioSection.UPDATES -> UpdatesSheet(
@@ -431,6 +444,13 @@ fun ClockStudioScreen(
           }
         }
       }
+    }
+
+    if (uiState.showOnboarding && configuringWidgetId == null) {
+      OnboardingOverlay(
+        onPlaceWidget = viewModel::pinNewWidget,
+        onDismiss = viewModel::dismissOnboarding,
+      )
     }
   }
 }
@@ -654,10 +674,10 @@ private fun Android17SettingsHub(
       MaterialTheme.colorScheme.onSurface
     }
     val pillLabel = when {
-      isSaving -> "Enregistrement…"
-      activeWidgetIds.isEmpty() -> "Ajouter à l'écran"
-      hasUnsavedChanges -> "Enregistrer les modifications"
-      else -> "Appliqué sur l'écran"
+      isSaving -> stringResource(R.string.hub_saving)
+      activeWidgetIds.isEmpty() -> stringResource(R.string.hub_add_to_screen)
+      hasUnsavedChanges -> stringResource(R.string.hub_save_changes)
+      else -> stringResource(R.string.hub_applied)
     }
 
     Surface(
@@ -693,16 +713,35 @@ private fun Android17SettingsHub(
       modifier = Modifier.fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+      // 0. Préréglages prêts à l'emploi
+      ExpressiveSettingsRow(
+        title = stringResource(R.string.menu_presets_title),
+        subtitle = stringResource(R.string.menu_presets_subtitle),
+        leadingIconRes = R.drawable.ic_tabler_sparkles,
+        position = GroupPosition.TOP,
+        onClick = { onOpenSection(StudioSection.PRESETS) },
+        trailing = {
+          ExpressivePreviewTile {
+            TablerIcon(
+              resId = R.drawable.ic_tabler_sparkles,
+              contentDescription = null,
+              size = 22.dp,
+              tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+          }
+        },
+      )
+
       // 1. Style d'horloge
       ExpressiveSettingsRow(
-        title = "Style d'horloge",
+        title = stringResource(R.string.menu_style_title),
         subtitle = if (config.style.isAnalog) {
           config.style.label
         } else {
           "${config.style.label} • ${config.orientation.label}"
         },
         leadingIconRes = R.drawable.ic_tabler_clock_hour_4,
-        position = GroupPosition.TOP,
+        position = GroupPosition.MIDDLE,
         onClick = { onOpenSection(StudioSection.STYLE) },
         trailing = {
           ExpressivePreviewTile {
@@ -2845,8 +2884,33 @@ private fun SystemOptionsSheet(
   onDropShadow: (Boolean) -> Unit,
   onShadowIntensity: (Float) -> Unit,
   onTapActionChange: (WidgetTapAction) -> Unit,
+  onExportJson: () -> String,
+  onImportJson: (String) -> Boolean,
 ) {
   val context = LocalContext.current
+  val exportLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.CreateDocument("application/json"),
+  ) { uri ->
+    if (uri != null) {
+      runCatching {
+        context.contentResolver.openOutputStream(uri)?.use { out ->
+          out.write(onExportJson().toByteArray(Charsets.UTF_8))
+        }
+      }
+    }
+  }
+  val importLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.OpenDocument(),
+  ) { uri ->
+    if (uri != null) {
+      val content = runCatching {
+        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+      }.getOrNull()
+      if (!content.isNullOrBlank()) {
+        onImportJson(content)
+      }
+    }
+  }
   val powerManager = remember(context) {
     context.getSystemService(Context.POWER_SERVICE) as PowerManager
   }
@@ -3072,6 +3136,47 @@ private fun SystemOptionsSheet(
             ) {
               Text("Autoriser", maxLines = 1, fontWeight = FontWeight.Bold)
             }
+          }
+        }
+      }
+    }
+
+    // Backup & Share JSON Card
+    Surface(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(24.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        CardTitleWithIcon(
+          iconRes = R.drawable.ic_tabler_file_text,
+          title = stringResource(R.string.backup_title),
+        )
+        Text(
+          text = stringResource(R.string.backup_desc),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          FilledTonalButton(
+            onClick = { exportLauncher.launch("pixel-widget-preset.json") },
+            modifier = Modifier.weight(1f),
+          ) {
+            Text(stringResource(R.string.backup_export), fontWeight = FontWeight.Bold)
+          }
+          FilledTonalButton(
+            onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+            modifier = Modifier.weight(1f),
+          ) {
+            Text(stringResource(R.string.backup_import), fontWeight = FontWeight.Bold)
           }
         }
       }
@@ -3612,6 +3717,286 @@ private fun LegalDocumentSheet(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PresetsGallerySheet(
+  currentConfig: ClockWidgetConfig,
+  wallpaperAnalysis: WallpaperZoneAnalysis,
+  weather: WeatherSnapshot,
+  now: ZonedDateTime,
+  onSelectPreset: (ClockWidgetConfig) -> Unit,
+) {
+  val items = remember { CuratedClockPresets.items }
+  LazyVerticalGrid(
+    columns = GridCells.Fixed(2),
+    modifier = Modifier.fillMaxSize(),
+    contentPadding = PaddingValues(bottom = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    items(items) { entry ->
+      val selected = currentConfig.style == entry.config.style &&
+        currentConfig.font == entry.config.font &&
+        currentConfig.monetGroup == entry.config.monetGroup
+      Surface(
+        onClick = { onSelectPreset(entry.config) },
+        shape = RoundedCornerShape(24.dp),
+        color = if (selected) {
+          MaterialTheme.colorScheme.primaryContainer
+        } else {
+          MaterialTheme.colorScheme.surfaceContainerLowest
+        },
+        border = if (selected) {
+          BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else {
+          null
+        },
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(92.dp)
+              .clip(RoundedCornerShape(16.dp))
+              .background(MaterialTheme.colorScheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
+          ) {
+            ClockWidgetPreview(
+              config = entry.config,
+              width = 148.dp,
+              height = 84.dp,
+              now = now,
+              wallpaperAnalysis = wallpaperAnalysis,
+              weather = weather,
+            )
+          }
+          Text(
+            text = entry.title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = entry.subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (selected) {
+              MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+            } else {
+              MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun OnboardingOverlay(
+  onPlaceWidget: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val context = LocalContext.current
+  val powerManager = remember(context) {
+    context.getSystemService(Context.POWER_SERVICE) as PowerManager
+  }
+  val alarmManager = remember(context) {
+    context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+  }
+  var ignoringBatteryOpt by remember {
+    mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
+  }
+  var canExactAlarms by remember {
+    mutableStateOf(alarmManager.canScheduleExactAlarms())
+  }
+
+  LifecycleResumeEffect(Unit) {
+    ignoringBatteryOpt = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+    canExactAlarms = alarmManager.canScheduleExactAlarms()
+    onPauseOrDispose {}
+  }
+
+  Box(
+    modifier = Modifier
+      .fillMaxSize()
+      .background(Color.Black.copy(alpha = 0.56f))
+      .clickable(enabled = false) {},
+    contentAlignment = Alignment.Center,
+  ) {
+    Surface(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 20.dp),
+      shape = RoundedCornerShape(30.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerHigh,
+      tonalElevation = 6.dp,
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Image(
+            painter = painterResource(id = R.drawable.ic_launcher_logo_fg),
+            contentDescription = null,
+            modifier = Modifier
+              .size(48.dp)
+              .clip(RoundedCornerShape(14.dp)),
+          )
+          Column {
+            Text(
+              text = stringResource(R.string.onboarding_title),
+              style = MaterialTheme.typography.titleLarge,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = stringResource(R.string.onboarding_subtitle),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+
+        // Step 1: Place widget
+        Surface(
+          shape = RoundedCornerShape(20.dp),
+          color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ) {
+          Column(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text = stringResource(R.string.onboarding_step1_title),
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = stringResource(R.string.onboarding_step1_desc),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FilledTonalButton(
+              onClick = onPlaceWidget,
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Text(stringResource(R.string.onboarding_step1_action), fontWeight = FontWeight.Bold)
+            }
+          }
+        }
+
+        // Step 2: Exact alarms + Battery
+        Surface(
+          shape = RoundedCornerShape(20.dp),
+          color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ) {
+          Column(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text = stringResource(R.string.onboarding_step2_title),
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = stringResource(R.string.onboarding_step2_desc),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              FilledTonalButton(
+                onClick = {
+                  if (!canExactAlarms) {
+                    val intent = Intent(
+                      Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                      Uri.parse("package:${context.packageName}"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(intent) }
+                  }
+                },
+                enabled = !canExactAlarms,
+                modifier = Modifier.weight(1f),
+              ) {
+                Text(
+                  text = stringResource(
+                    if (canExactAlarms) R.string.onboarding_alarm_ok else R.string.onboarding_alarm_fix
+                  ),
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  fontWeight = FontWeight.Bold,
+                )
+              }
+              FilledTonalButton(
+                onClick = {
+                  if (!ignoringBatteryOpt) {
+                    val intent = Intent(
+                      Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                      Uri.parse("package:${context.packageName}"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(intent) }
+                  }
+                },
+                enabled = !ignoringBatteryOpt,
+                modifier = Modifier.weight(1f),
+              ) {
+                Text(
+                  text = stringResource(
+                    if (ignoringBatteryOpt) R.string.onboarding_battery_ok else R.string.onboarding_battery_fix
+                  ),
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  fontWeight = FontWeight.Bold,
+                )
+              }
+            }
+          }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          FilledTonalButton(
+            onClick = onDismiss,
+            modifier = Modifier.weight(1f),
+          ) {
+            Text(stringResource(R.string.onboarding_skip), fontWeight = FontWeight.Bold)
+          }
+          Button(
+            onClick = onDismiss,
+            modifier = Modifier.weight(1f),
+          ) {
+            Text(stringResource(R.string.onboarding_done), fontWeight = FontWeight.Bold)
+          }
         }
       }
     }
