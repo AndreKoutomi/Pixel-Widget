@@ -1461,18 +1461,26 @@ private fun StyleGridSheet(
   ) {
     items(ClockStyle.entries, key = { it.name }) { style ->
       val selected = style == selectedStyle
+      val isGlassStyle = style == ClockStyle.FROSTED_GLASS ||
+        style == ClockStyle.GLASSMORPHISM ||
+        style == ClockStyle.LIQUID_GLASS ||
+        style == ClockStyle.TRANSLUCENT
       val previewConfig = remember(style) {
         ClockWidgetConfig(
           style = style,
           font = style.defaultFont,
-          monetGroup = MonetColorGroup.MONOCHROME,
+          monetGroup = if (isGlassStyle || style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS) {
+            MonetColorGroup.EXPRESSIVE
+          } else {
+            MonetColorGroup.MONOCHROME
+          },
           weight = style.defaultWeight,
-          showDate = false,
+          showDate = style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS || style == ClockStyle.PIXEL_WEATHER,
           showSeconds = false,
           dropShadow = false,
-          sizeScale = 1.45f,
+          sizeScale = 1.35f,
           orientation = style.defaultOrientation,
-          showWeather = style == ClockStyle.PIXEL_WEATHER,
+          showWeather = style == ClockStyle.PIXEL_WEATHER || style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS,
         )
       }
 
@@ -1504,7 +1512,14 @@ private fun StyleGridSheet(
               .size(72.dp)
               .clip(RoundedCornerShape(18.dp))
               .background(
-                if (selected) Color(0xFF151722) else MaterialTheme.colorScheme.surfaceContainer
+                if (isGlassStyle) {
+                  Brush.linearGradient(listOf(Color(0xFF3E638E), Color(0xFF7D5586)))
+                } else if (selected) {
+                  Brush.linearGradient(listOf(Color(0xFF151722), Color(0xFF151722)))
+                } else {
+                  val c = MaterialTheme.colorScheme.surfaceContainer
+                  Brush.linearGradient(listOf(c, c))
+                }
               ),
             contentAlignment = Alignment.Center,
           ) {
@@ -1512,7 +1527,7 @@ private fun StyleGridSheet(
               config = previewConfig,
               size = 62.dp,
               now = now,
-              wallpaperAnalysis = if (selected) selectedThumbAnalysis else unselectedThumbAnalysis,
+              wallpaperAnalysis = if (selected || isGlassStyle) selectedThumbAnalysis else unselectedThumbAnalysis,
               weather = weather,
             )
           }

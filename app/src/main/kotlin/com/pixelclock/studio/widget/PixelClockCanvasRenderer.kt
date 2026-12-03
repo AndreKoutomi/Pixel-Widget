@@ -206,31 +206,29 @@ object PixelClockCanvasRenderer {
         canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, accent, scale, weather, drawWeatherIconStatic
       )
       ClockStyle.FROSTED_GLASS -> {
-        drawGlassSurface(canvas, safeW, safeH, GlassKind.FROSTED, accent, darkTheme)
+        drawGlassSurface(canvas, safeW, safeH, GlassKind.FROSTED, accent, effectiveDarkBackdrop)
         weatherSlot = if (horizontal) {
-          drawPixelInline(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.90f, scaleX = 1.0f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
+          drawPixelInline(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.86f, scaleX = 1.0f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
         } else {
-          drawPixelStacked(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.90f, scaleX = 1.0f, tight = false, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
+          drawPixelStacked(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.86f, scaleX = 1.0f, tight = false, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
         }
       }
       ClockStyle.TRANSLUCENT -> weatherSlot = drawTranslucentClock(
         canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale, weather, drawWeatherIconStatic
       )
       ClockStyle.GLASSMORPHISM -> {
-        drawGlassSurface(canvas, safeW, safeH, GlassKind.GLASSMORPHISM, accent, darkTheme)
+        drawGlassSurface(canvas, safeW, safeH, GlassKind.GLASSMORPHISM, accent, effectiveDarkBackdrop)
         weatherSlot = if (horizontal) {
-          drawPixelInline(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.90f, scaleX = 1.0f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
+          drawPixelInline(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.86f, scaleX = 1.0f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
         } else {
-          drawPixelStacked(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.90f, scaleX = 1.0f, tight = false, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
+          drawPixelStacked(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.86f, scaleX = 1.0f, tight = false, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
         }
       }
       ClockStyle.LIQUID_GLASS -> {
-        drawGlassSurface(canvas, safeW, safeH, GlassKind.LIQUID_GLASS, accent, darkTheme)
-        weatherSlot = if (horizontal) {
-          drawPixelInline(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.88f, scaleX = 1.0f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
-        } else {
-          drawPixelStacked(canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale * 0.88f, scaleX = 1.0f, tight = false, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
-        }
+        drawGlassSurface(canvas, safeW, safeH, GlassKind.LIQUID_GLASS, accent, effectiveDarkBackdrop)
+        weatherSlot = drawLiquidGlassClock(
+          canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, accent, scale * 0.84f, weather, drawWeatherIconStatic
+        )
       }
       ClockStyle.HYPER_OS -> weatherSlot = drawHyperOsClock(
         canvas, safeW, safeH, hh, mm, now, config, typeface, dateTypeface, primary, secondary, accent, scale, horizontal, weather, drawWeatherIconStatic
@@ -1320,49 +1318,63 @@ object PixelClockCanvasRenderer {
     h: Int,
     kind: GlassKind,
     accent: Int,
-    darkTheme: Boolean,
+    darkBackdrop: Boolean,
   ) {
-    val inset = minOf(w, h) * 0.03f
+    val inset = minOf(w, h) * 0.045f
     val rect = RectF(inset, inset, w - inset, h - inset)
     val radius = when (kind) {
       GlassKind.FROSTED -> minOf(w, h) * 0.16f
       GlassKind.GLASSMORPHISM -> minOf(w, h) * 0.20f
-      GlassKind.LIQUID_GLASS -> minOf(w, h) * 0.34f
+      GlassKind.LIQUID_GLASS -> minOf(w, h) * 0.36f
     }
 
-    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.FILL
+      setShadowLayer(minOf(w, h) * 0.045f, 0f, minOf(w, h) * 0.018f, Color.argb(if (darkBackdrop) 90 else 48, 0, 0, 0))
+    }
     val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       style = Paint.Style.STROKE
-      strokeWidth = (minOf(w, h) * 0.011f).coerceAtLeast(1.8f)
+      strokeWidth = (minOf(w, h) * 0.014f).coerceAtLeast(2.2f)
     }
 
     when (kind) {
       GlassKind.FROSTED -> {
-        val base = if (darkTheme) Color.argb(128, 32, 36, 48) else Color.argb(148, 250, 252, 255)
+        val base = if (darkBackdrop) Color.argb(145, 24, 28, 38) else Color.argb(182, 255, 255, 255)
         fillPaint.color = ColorUtils.blendARGB(base, accent, 0.14f)
-        fillPaint.setShadowLayer(minOf(w, h) * 0.04f, 0f, minOf(w, h) * 0.015f, Color.argb(45, 0, 0, 0))
         canvas.drawRoundRect(rect, radius, radius, fillPaint)
 
-        // Soft top frosted sheen
+        // Matte frosted top highlight
         val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
           shader = LinearGradient(
-            rect.left, rect.top, rect.left, rect.centerY(),
-            Color.argb(72, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            rect.left, rect.top, rect.left, rect.bottom,
+            intArrayOf(
+              Color.argb(if (darkBackdrop) 62 else 120, 255, 255, 255),
+              Color.argb(if (darkBackdrop) 12 else 28, 255, 255, 255),
+            ),
+            floatArrayOf(0f, 1f),
+            Shader.TileMode.CLAMP,
           )
         }
         canvas.drawRoundRect(rect, radius, radius, sheenPaint)
 
-        borderPaint.color = if (darkTheme) Color.argb(95, 255, 255, 255) else Color.argb(135, 255, 255, 255)
+        borderPaint.color = if (darkBackdrop) Color.argb(120, 255, 255, 255) else Color.argb(215, 255, 255, 255)
         canvas.drawRoundRect(rect, radius, radius, borderPaint)
       }
 
       GlassKind.GLASSMORPHISM -> {
+        val topLeft = ColorUtils.blendARGB(
+          Color.argb(if (darkBackdrop) 120 else 170, 255, 255, 255),
+          accent,
+          0.28f,
+        )
+        val bottomRight = ColorUtils.blendARGB(
+          Color.argb(if (darkBackdrop) 52 else 90, 255, 255, 255),
+          accent,
+          0.16f,
+        )
         fillPaint.shader = LinearGradient(
           rect.left, rect.top, rect.right, rect.bottom,
-          intArrayOf(
-            ColorUtils.blendARGB(Color.argb(115, 255, 255, 255), accent, 0.18f),
-            ColorUtils.blendARGB(Color.argb(48, 255, 255, 255), accent, 0.10f),
-          ),
+          intArrayOf(topLeft, bottomRight),
           floatArrayOf(0f, 1f),
           Shader.TileMode.CLAMP,
         )
@@ -1370,7 +1382,10 @@ object PixelClockCanvasRenderer {
 
         borderPaint.shader = LinearGradient(
           rect.left, rect.top, rect.right, rect.bottom,
-          intArrayOf(Color.argb(190, 255, 255, 255), Color.argb(48, 255, 255, 255)),
+          intArrayOf(
+            Color.argb(if (darkBackdrop) 200 else 235, 255, 255, 255),
+            ColorUtils.setAlphaComponent(accent, 95),
+          ),
           floatArrayOf(0f, 1f),
           Shader.TileMode.CLAMP,
         )
@@ -1381,39 +1396,98 @@ object PixelClockCanvasRenderer {
         fillPaint.shader = LinearGradient(
           rect.left, rect.top, rect.right, rect.bottom,
           intArrayOf(
-            ColorUtils.blendARGB(Color.argb(135, 255, 255, 255), accent, 0.12f),
-            ColorUtils.blendARGB(Color.argb(56, 235, 245, 255), accent, 0.22f),
-            ColorUtils.blendARGB(Color.argb(98, 255, 255, 255), accent, 0.16f),
+            ColorUtils.blendARGB(Color.argb(if (darkBackdrop) 138 else 195, 255, 255, 255), accent, 0.14f),
+            ColorUtils.blendARGB(Color.argb(if (darkBackdrop) 64 else 118, 225, 240, 255), accent, 0.28f),
+            ColorUtils.blendARGB(Color.argb(if (darkBackdrop) 110 else 165, 255, 255, 255), accent, 0.20f),
           ),
-          floatArrayOf(0f, 0.52f, 1f),
+          floatArrayOf(0f, 0.50f, 1f),
           Shader.TileMode.CLAMP,
         )
         canvas.drawRoundRect(rect, radius, radius, fillPaint)
 
-        // Glossy top specular arc
-        val glossRect = RectF(rect.left + inset, rect.top + inset * 0.6f, rect.right - inset, rect.top + rect.height() * 0.42f)
+        // Top specular liquid crescent
+        val glossRect = RectF(
+          rect.left + inset * 0.5f,
+          rect.top + inset * 0.35f,
+          rect.right - inset * 0.5f,
+          rect.top + rect.height() * 0.44f,
+        )
         val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
           shader = LinearGradient(
             glossRect.left, glossRect.top, glossRect.left, glossRect.bottom,
-            Color.argb(110, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            Color.argb(if (darkBackdrop) 130 else 190, 255, 255, 255),
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP,
           )
         }
-        canvas.drawRoundRect(glossRect, radius * 0.7f, radius * 0.7f, glossPaint)
+        canvas.drawRoundRect(glossRect, radius * 0.72f, radius * 0.72f, glossPaint)
 
-        borderPaint.strokeWidth = (minOf(w, h) * 0.015f).coerceAtLeast(2.2f)
+        // Bright refractive rim border
+        borderPaint.strokeWidth = (minOf(w, h) * 0.018f).coerceAtLeast(2.6f)
         borderPaint.shader = LinearGradient(
           rect.left, rect.top, rect.right, rect.bottom,
           intArrayOf(
-            Color.argb(225, 255, 255, 255),
-            ColorUtils.setAlphaComponent(accent, 90),
-            Color.argb(165, 255, 255, 255),
+            Color.argb(245, 255, 255, 255),
+            ColorUtils.setAlphaComponent(accent, 140),
+            Color.argb(215, 255, 255, 255),
           ),
-          floatArrayOf(0f, 0.55f, 1f),
+          floatArrayOf(0f, 0.52f, 1f),
           Shader.TileMode.CLAMP,
         )
         canvas.drawRoundRect(rect, radius, radius, borderPaint)
       }
     }
+  }
+
+  private fun drawLiquidGlassClock(
+    canvas: Canvas,
+    w: Int,
+    h: Int,
+    hh: String,
+    mm: String,
+    now: ZonedDateTime,
+    config: ClockWidgetConfig,
+    typeface: Typeface,
+    dateTypeface: Typeface,
+    primary: Int,
+    secondary: Int,
+    accent: Int,
+    scale: Float,
+    weather: WeatherSnapshot,
+    drawWeatherIconStatic: Boolean,
+  ): WeatherIconSlot? {
+    val timeStr = "$hh${config.colonStyle.separator}$mm"
+    val (maxTextSize, dateSize, actualSubH) = measureInlineLayout(
+      w, h, timeStr, now, config, typeface, dateTypeface, primary, secondary, scale, 1.0f, weather,
+    )
+    val spacing = config.digitSpacing.coerceIn(0.70f, 1.40f)
+    val shadowIntensity = config.shadowIntensity.coerceIn(0.10f, 1.0f)
+    val letterSp = -0.03f + (spacing - 1f) * 0.16f
+    val bTimeRef = configurePaint(config.font, typeface, primary, maxTextSize, config.weight, false, shadowIntensity).apply {
+      letterSpacing = letterSp
+    }
+    val bTime = Rect().also { bTimeRef.getTextBounds(timeStr, 0, timeStr.length, it) }
+    val hasSubLine = config.showDate || config.showWeather
+    val subText = if (hasSubLine) buildSubLineText(now, config, weather) else ""
+    val actualGap = maxTextSize * 0.18f * config.dateGapScale.coerceIn(MIN_DATE_GAP_SCALE, MAX_DATE_GAP_SCALE)
+    val actualTotalH = if (hasSubLine) bTime.height() + actualGap + actualSubH else bTime.height().toFloat()
+    val topEdge = (h - actualTotalH) / 2f
+    val timeCy = topEdge + bTime.height() / 2f
+    val cx = computeAnchorX(w, bTime.width().toFloat(), config.alignment)
+
+    val glassTextPaint = configurePaint(config.font, typeface, primary, maxTextSize, config.weight, config.dropShadow, shadowIntensity).apply {
+      letterSpacing = letterSp
+      shader = LinearGradient(
+        0f, topEdge, 0f, topEdge + bTime.height(),
+        ColorUtils.blendARGB(primary, Color.WHITE, 0.32f),
+        ColorUtils.blendARGB(primary, accent, 0.25f),
+        Shader.TileMode.CLAMP,
+      )
+    }
+    drawCenteredGlyph(canvas, timeStr, cx, timeCy, glassTextPaint)
+    if (!hasSubLine || subText.isEmpty()) return null
+    val subCy = topEdge + bTime.height() + actualGap + actualSubH / 2f
+    return drawSubLineRow(canvas, w, config, dateTypeface, secondary, shadowIntensity, dateSize, subText, subCy, weather, drawWeatherIconStatic)
   }
 
   private fun measureInlineLayout(
@@ -1487,6 +1561,7 @@ object PixelClockCanvasRenderer {
       textAlign = Paint.Align.LEFT
     }
     val onePlusRed = Color.rgb(235, 0, 40)
+    val hasDigitOne = timeStr.contains('1')
     val charWidths = FloatArray(timeStr.length) { idx -> basePaint.measureText(timeStr, idx, idx + 1) }
     val totalW = charWidths.sum()
     val bTime = Rect().also { basePaint.getTextBounds(timeStr, 0, timeStr.length, it) }
@@ -1501,7 +1576,8 @@ object PixelClockCanvasRenderer {
     var cursorX = cx - totalW / 2f
     for (i in timeStr.indices) {
       val ch = timeStr[i].toString()
-      basePaint.color = if (timeStr[i] == '1') onePlusRed else primary
+      val isAccentChar = if (hasDigitOne) timeStr[i] == '1' else i == 0
+      basePaint.color = if (isAccentChar) onePlusRed else primary
       canvas.drawText(ch, cursorX, baseline, basePaint)
       cursorX += charWidths[i]
     }
@@ -1576,49 +1652,100 @@ object PixelClockCanvasRenderer {
   ): WeatherIconSlot? {
     val sep = config.colonStyle.separator
     val timeStr = "$hh$sep$mm"
-    val (maxTextSize, dateSize, actualSubH) = measureInlineLayout(
-      w, h, timeStr, now, config, typeface, dateTypeface, primary, secondary, scale, 1.0f, weather,
-    )
     val spacing = config.digitSpacing.coerceIn(0.70f, 1.40f)
     val shadowIntensity = config.shadowIntensity.coerceIn(0.10f, 1.0f)
-    val paint = configurePaint(config.font, typeface, primary, maxTextSize, config.weight, config.dropShadow, shadowIntensity).apply {
-      letterSpacing = -0.03f + (spacing - 1f) * 0.16f
+    val letterSp = -0.03f + (spacing - 1f) * 0.16f
+
+    // ColorOS Aquamorphic split: Time on left | Vertical accent bar | Date & Weather on right
+    val hasSideMeta = (config.showDate || config.showWeather) && w >= h * 1.15f
+    if (!hasSideMeta) {
+      // Compact/square fallback: stacked HH (primary) over MM (accent/secondary) with left accent bar
+      val refSize = h * 0.44f * scale
+      val hhPaint = configurePaint(config.font, typeface, primary, refSize, config.weight, config.dropShadow, shadowIntensity)
+      val mmPaint = configurePaint(config.font, typeface, accent, refSize, config.weight, config.dropShadow, shadowIntensity)
+      val bHh = Rect().also { hhPaint.getTextBounds(hh, 0, hh.length, it) }
+      val bMm = Rect().also { mmPaint.getTextBounds(mm, 0, mm.length, it) }
+      val stackGap = refSize * 0.10f
+      val totalH = bHh.height() + stackGap + bMm.height()
+      val topY = (h - totalH) / 2f
+      val barW = (refSize * 0.09f).coerceAtLeast(4f)
+      val cx = w / 2f + barW * 0.8f
+      val barX = (cx - maxOf(bHh.width(), bMm.width()) / 2f - barW * 2.1f).coerceAtLeast(w * 0.06f)
+      val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
+      canvas.drawRoundRect(RectF(barX, topY, barX + barW, topY + totalH), barW / 2f, barW / 2f, barPaint)
+      drawCenteredGlyph(canvas, hh, cx, topY + bHh.height() / 2f, hhPaint)
+      drawCenteredGlyph(canvas, mm, cx, topY + bHh.height() + stackGap + bMm.height() / 2f, mmPaint)
+      return null
+    }
+
+    val timeAreaW = w * 0.56f
+    val refSize = minOf(timeAreaW * 0.42f, h * 0.56f) * scale
+    val paint = configurePaint(config.font, typeface, primary, refSize, config.weight, config.dropShadow, shadowIntensity).apply {
+      letterSpacing = letterSp
       textAlign = Paint.Align.LEFT
     }
     val wHh = paint.measureText(hh)
     val wSep = paint.measureText(sep)
     val wMm = paint.measureText(mm)
-    val totalW = wHh + wSep + wMm
+    val totalTimeW = wHh + wSep + wMm
+    val fit = ((timeAreaW * 0.90f) / totalTimeW.coerceAtLeast(1f)).coerceAtMost(1.18f)
+    paint.textSize = refSize * fit
     val bTime = Rect().also { paint.getTextBounds(timeStr, 0, timeStr.length, it) }
-    val hasSubLine = config.showDate || config.showWeather
-    val subText = if (hasSubLine) buildSubLineText(now, config, weather) else ""
-    val actualGap = maxTextSize * 0.18f * config.dateGapScale.coerceIn(MIN_DATE_GAP_SCALE, MAX_DATE_GAP_SCALE)
-    val actualTotalH = if (hasSubLine) bTime.height() + actualGap + actualSubH else bTime.height().toFloat()
-    val topEdge = (h - actualTotalH) / 2f
-    val timeCy = topEdge + bTime.height() / 2f
-    val cx = computeAnchorX(w, totalW, config.alignment)
-    val baseline = timeCy - (bTime.top + bTime.bottom) / 2f
-    val startX = cx - totalW / 2f
-
-    // Sleek vertical ColorOS accent bar on the left of the clock
-    val barW = (maxTextSize * 0.065f).coerceAtLeast(4f)
-    val barX = (startX - barW * 2.2f).coerceAtLeast(w * 0.03f)
-    val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
-    canvas.drawRoundRect(
-      RectF(barX, topEdge + bTime.height() * 0.08f, barX + barW, topEdge + bTime.height() * 0.92f),
-      barW / 2f, barW / 2f, barPaint,
-    )
+    val scaledW = paint.measureText(hh) + paint.measureText(sep) + paint.measureText(mm)
+    val startX = (timeAreaW - scaledW) * 0.52f
+    val baseline = h / 2f - (bTime.top + bTime.bottom) / 2f
 
     paint.color = primary
     canvas.drawText(hh, startX, baseline, paint)
     paint.color = accent
-    canvas.drawText(sep, startX + wHh, baseline, paint)
+    canvas.drawText(sep, startX + paint.measureText(hh), baseline, paint)
     paint.color = secondary
-    canvas.drawText(mm, startX + wHh + wSep, baseline, paint)
+    canvas.drawText(mm, startX + paint.measureText(hh) + paint.measureText(sep), baseline, paint)
 
-    if (!hasSubLine || subText.isEmpty()) return null
-    val subCy = topEdge + bTime.height() + actualGap + actualSubH / 2f
-    return drawSubLineRow(canvas, w, config, dateTypeface, secondary, shadowIntensity, dateSize, subText, subCy, weather, drawWeatherIconStatic)
+    // Vertical Aquamorphic divider pill
+    val barX = timeAreaW + w * 0.015f
+    val barW = (refSize * 0.055f).coerceAtLeast(4f)
+    val barTop = h * 0.24f
+    val barBottom = h * 0.76f
+    val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
+    canvas.drawRoundRect(RectF(barX, barTop, barX + barW, barBottom), barW / 2f, barW / 2f, barPaint)
+
+    // Right column: Date + Weather
+    val rightX = barX + barW + w * 0.035f
+    val metaSize = (h * 0.145f * config.dateScale.coerceIn(0.6f, 1.5f)).coerceAtLeast(12f)
+    val datePaint = configurePaint(config.effectiveDateFont, dateTypeface, primary, metaSize, ClockWeight.BOLD, config.dropShadow, shadowIntensity).apply {
+      textAlign = Paint.Align.LEFT
+    }
+    val dateStr = if (config.showDate) formatClockDate(now, config.dateFormat) else ""
+    val tempStr = if (config.showWeather) {
+      val t = weather.formattedTemp(config.weatherUnit, withUnitLetter = false)
+      if (config.showWeatherCity) "$t ${weather.cityName}" else t
+    } else ""
+
+    if (dateStr.isNotEmpty()) {
+      canvas.drawText(dateStr, rightX, h * 0.44f, datePaint)
+    }
+    if (tempStr.isNotEmpty()) {
+      val iconSize = metaSize * 1.25f
+      val iconCx = rightX + iconSize / 2f
+      val iconCy = if (dateStr.isNotEmpty()) h * 0.64f else h * 0.50f
+      if (drawWeatherIconStatic) {
+        PixelWeatherDrawer.drawWeatherIcon(
+          canvas = canvas,
+          condition = weather.condition,
+          cx = iconCx,
+          cy = iconCy,
+          size = iconSize,
+          phase = 0.25f,
+        )
+      }
+      val tempPaint = configurePaint(config.effectiveDateFont, dateTypeface, secondary, metaSize * 0.95f, ClockWeight.REGULAR, config.dropShadow, shadowIntensity).apply {
+        textAlign = Paint.Align.LEFT
+      }
+      canvas.drawText(tempStr, rightX + iconSize + metaSize * 0.35f, iconCy + metaSize * 0.32f, tempPaint)
+      return WeatherIconSlot(iconCx, iconCy, iconSize, weather.condition)
+    }
+    return null
   }
 
   private fun drawTranslucentClock(
@@ -1689,26 +1816,42 @@ object PixelClockCanvasRenderer {
     weather: WeatherSnapshot,
     drawWeatherIconStatic: Boolean,
   ): WeatherIconSlot? {
-    val slot = if (horizontal) {
-      drawPixelInline(canvas, w, h, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale, scaleX = 0.80f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
+    val hasFooter = config.showDate || config.showWeather
+    val clockAreaH = if (hasFooter) (h * 0.78f).roundToInt().coerceAtLeast(100) else h
+    if (horizontal) {
+      drawPixelInline(canvas, w, clockAreaH, hh, mm, now, config.copy(showDate = false, showWeather = false), typeface, dateTypeface, primary, secondary, scale, scaleX = 0.78f, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
     } else {
-      drawPixelStacked(canvas, w, h, hh, mm, now, config, typeface, dateTypeface, primary, secondary, scale, scaleX = 0.80f, tight = true, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
+      drawPixelStacked(canvas, w, clockAreaH, hh, mm, now, config.copy(showDate = false, showWeather = false), typeface, dateTypeface, primary, secondary, scale, scaleX = 0.78f, tight = true, weather = weather, drawWeatherIconStatic = drawWeatherIconStatic)
     }
-    if (slot != null && (config.showDate || config.showWeather)) {
-      val pillH = slot.size * 1.38f
-      val pillW = (w * 0.62f).coerceAtLeast(slot.size * 4.5f)
-      val pillRect = RectF(
-        (w - pillW) / 2f,
-        slot.centerY - pillH / 2f,
-        (w + pillW) / 2f,
-        slot.centerY + pillH / 2f,
-      )
-      val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ColorUtils.setAlphaComponent(accent, 42)
-        style = Paint.Style.FILL
-      }
-      canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillPaint)
+    if (!hasFooter) return null
+    val pillCy = clockAreaH + (h - clockAreaH) / 2f
+    val pillH = ((h - clockAreaH) * 0.76f).coerceAtLeast(24f)
+    val pillW = (w * 0.72f).coerceAtLeast(pillH * 3.2f)
+    val pillRect = RectF(
+      (w - pillW) / 2f,
+      pillCy - pillH / 2f,
+      (w + pillW) / 2f,
+      pillCy + pillH / 2f,
+    )
+    val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      color = ColorUtils.setAlphaComponent(accent, 48)
+      style = Paint.Style.FILL
     }
-    return slot
+    canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillPaint)
+    val subText = buildSubLineText(now, config, weather)
+    if (subText.isEmpty()) return null
+    return drawSubLineRow(
+      canvas = canvas,
+      w = w,
+      config = config,
+      dateTypeface = dateTypeface,
+      textColor = primary,
+      shadowIntensity = config.shadowIntensity,
+      requestedTextSize = (pillH * 0.52f).coerceAtLeast(12f),
+      subText = subText,
+      subCenterY = pillCy,
+      weather = weather,
+      drawWeatherIconStatic = drawWeatherIconStatic,
+    )
   }
 }
