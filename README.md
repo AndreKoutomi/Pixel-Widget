@@ -39,22 +39,32 @@
     <tr>
       <td align="center"><strong>Widget sur l'écran d'accueil</strong></td>
       <td align="center"><strong>Écran principal</strong></td>
-      <td align="center"><strong>Polices & graisses</strong></td>
+      <td align="center"><strong>Styles d'horloge</strong></td>
     </tr>
     <tr>
       <td><img src="docs/screenshots/00_homescreen_widget.jpg" alt="Widget Pixel Widget sur l'écran d'accueil" width="250" /></td>
       <td><img src="docs/screenshots/01_hub.png" alt="Écran principal Pixel Widget" width="250" /></td>
-      <td><img src="docs/screenshots/02_fonts.png" alt="Sélection de polices" width="250" /></td>
+      <td><img src="docs/screenshots/01b_styles.png" alt="Styles d'horloge Pixel Widget" width="250" /></td>
     </tr>
     <tr>
+      <td align="center"><strong>Polices & graisses</strong></td>
       <td align="center"><strong>Moteur Monet</strong></td>
       <td align="center"><strong>Disposition & taille</strong></td>
-      <td align="center"><strong>Mises à jour & À propos</strong></td>
     </tr>
     <tr>
+      <td><img src="docs/screenshots/02_fonts.png" alt="Sélection de polices" width="250" /></td>
       <td><img src="docs/screenshots/03_colors.png" alt="Couleurs Monet adaptatives" width="250" /></td>
       <td><img src="docs/screenshots/04_layout.png" alt="Disposition et taille" width="250" /></td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Mises à jour GitHub</strong></td>
+      <td align="center"><strong>À propos & mentions</strong></td>
+      <td align="center"></td>
+    </tr>
+    <tr>
       <td><img src="docs/screenshots/05_updates.png" alt="Mises à jour in-app" width="250" /></td>
+      <td><img src="docs/screenshots/06_about.png" alt="À propos et développeur" width="250" /></td>
+      <td></td>
     </tr>
   </table>
 </div>
