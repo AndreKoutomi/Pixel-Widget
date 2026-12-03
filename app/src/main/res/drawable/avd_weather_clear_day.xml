@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="48dp"
+            android:height="48dp"
+            android:viewportWidth="48"
+            android:viewportHeight="48">
+            <group
+                android:name="sun_halo"
+                android:pivotX="24"
+                android:pivotY="24">
+                <path
+                    android:pathData="M24,4 C26.6,4 27.9,7.1 30.3,7.9 C32.7,8.7 35.4,6.6 37.5,8.2 C39.6,9.7 38.9,13.0 40.4,15.1 C42.0,17.2 45.3,16.9 46.1,19.3 C46.9,21.7 44.3,23.8 44.3,24 C44.3,24.2 46.9,26.3 46.1,28.7 C45.3,31.1 42.0,30.8 40.4,32.9 C38.9,35.0 39.6,38.3 37.5,39.8 C35.4,41.4 32.7,39.3 30.3,40.1 C27.9,40.9 26.6,44 24,44 C21.4,44 20.1,40.9 17.7,40.1 C15.3,39.3 12.6,41.4 10.5,39.8 C8.4,38.3 9.1,35.0 7.6,32.9 C6.0,30.8 2.7,31.1 1.9,28.7 C1.1,26.3 3.7,24.2 3.7,24 C3.7,23.8 1.1,21.7 1.9,19.3 C2.7,16.9 6.0,17.2 7.6,15.1 C9.1,13.0 8.4,9.7 10.5,8.2 C12.6,6.6 15.3,8.7 17.7,7.9 C20.1,7.1 21.4,4 24,4 Z"
+                    android:strokeColor="#38AF5C00"
+                    android:strokeWidth="1.0">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:centerX="21"
+                            android:centerY="20"
+                            android:gradientRadius="22"
+                            android:type="radial">
+                            <item android:color="#FFFFEA61" android:offset="0" />
+                            <item android:color="#FFFFB300" android:offset="0.65" />
+                            <item android:color="#FFFF8F00" android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+            <group
+                android:name="sun_core"
+                android:pivotX="24"
+                android:pivotY="24">
+                <path android:pathData="M24,11 A13,13 0 1,1 23.99,11 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:centerX="20.5"
+                            android:centerY="19.5"
+                            android:gradientRadius="16"
+                            android:type="radial">
+                            <item android:color="#FFFFF59D" android:offset="0" />
+                            <item android:color="#FFFFCA28" android:offset="0.58" />
+                            <item android:color="#FFFFA000" android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="sun_halo">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="4000"
+                    android:interpolator="@android:interpolator/linear"
+                    android:propertyName="rotation"
+                    android:repeatCount="infinite"
+                    android:valueFrom="0"
+                    android:valueTo="36" />
+                <objectAnimator
+                    android:duration="1800"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"
+                    android:propertyName="scaleX"
+                    android:repeatCount="infinite"
+                    android:repeatMode="reverse"
+                    android:valueFrom="0.97"
+                    android:valueTo="1.03" />
+                <objectAnimator
+                    android:duration="1800"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"
+                    android:propertyName="scaleY"
+                    android:repeatCount="infinite"
+                    android:repeatMode="reverse"
+                    android:valueFrom="0.97"
+                    android:valueTo="1.03" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sun_core">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="1800"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"
+                    android:propertyName="scaleX"
+                    android:repeatCount="infinite"
+                    android:repeatMode="reverse"
+                    android:valueFrom="0.96"
+                    android:valueTo="1.04" />
+                <objectAnimator
+                    android:duration="1800"
+                    android:interpolator="@android:interpolator/accelerate_decelerate"
+                    android:propertyName="scaleY"
+                    android:repeatCount="infinite"
+                    android:repeatMode="reverse"
+                    android:valueFrom="0.96"
+                    android:valueTo="1.04" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

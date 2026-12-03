@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Clock dial ticks (center 54,50; ticks 12,1,2,3,4,7,8,9,10,11) -->
+    <!-- 12 o'clock -->
+    <path
+        android:pathData="M54,24.5 L54,28.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 1 o'clock (30 deg) -->
+    <path
+        android:pathData="M66.8,27.9 L64.8,31.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 2 o'clock (60 deg) -->
+    <path
+        android:pathData="M76.1,37.3 L72.6,39.3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 3 o'clock (90 deg) -->
+    <path
+        android:pathData="M79.5,50 L75.5,50"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 4 o'clock (120 deg, subtle above sun) -->
+    <path
+        android:pathData="M76.1,62.8 L72.6,60.8"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 7 o'clock (210 deg) -->
+    <path
+        android:pathData="M41.3,72.1 L43.3,68.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 8 o'clock (240 deg) -->
+    <path
+        android:pathData="M31.9,62.8 L35.4,60.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 9 o'clock (270 deg) -->
+    <path
+        android:pathData="M28.5,50 L32.5,50"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 10 o'clock (300 deg) -->
+    <path
+        android:pathData="M31.9,37.3 L35.4,39.3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <!-- 11 o'clock (330 deg) -->
+    <path
+        android:pathData="M41.3,27.9 L43.3,31.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+
+    <!-- Clock hands (10:10 style matching Logo.png) -->
+    <path
+        android:pathData="M54,50 L42.5,43.2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,50 L68.5,38.0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.1"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,46.8 A3.2,3.2 0 1,1 53.99,46.8 Z" />
+
+    <!-- Rising sun (soft tonal alpha for Material Expressive contrast behind cloud) -->
+    <path
+        android:fillColor="#A6FFFFFF"
+        android:pathData="M56.2,69.0 A10.5,10.5 0 0,1 76.2,67.5 L76.2,74.0 L56.2,74.0 Z" />
+
+    <!-- Soft clouds silhouette at bottom (inside 72dp safe zone) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M31.5,79.5 C27.4,79.5 24.5,76.8 24.5,73.2 C24.5,69.8 27.1,67.2 30.6,67.0 C31.7,63.2 35.1,60.6 39.2,60.6 C43.2,60.6 46.6,63.0 47.8,66.5 C49.1,65.7 50.7,65.2 52.4,65.2 C55.6,65.2 58.3,67.0 59.6,69.7 C61.2,68.0 63.6,66.9 66.3,66.9 C70.5,66.9 74.0,69.6 74.8,73.3 C78.2,73.7 80.8,76.2 80.8,79.2 C80.8,82.4 78.1,84.5 74.5,84.5 L34.0,84.5 C32.5,84.5 31.5,82.5 31.5,79.5 Z" />
+</vector>

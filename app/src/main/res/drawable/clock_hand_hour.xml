@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Bold rounded Pixel-style hour hand pointing 12 o'clock -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M91,54 C91,49.03 95.03,45 100,45 C104.97,45 109,49.03 109,54 L109,102 C109,106.97 104.97,111 100,111 C95.03,111 91,106.97 91,102 Z" />
+</vector>
