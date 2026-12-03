@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="48dp"
+            android:height="48dp"
+            android:viewportWidth="48"
+            android:viewportHeight="48">
+            <group android:name="fog_cloud">
+                <path
+                    android:pathData="M14,27 L33,27 C36.3,27 39,24.3 39,21 C39,17.9 36.7,15.3 33.7,15.0 C32.7,11.0 29.1,8 24.7,8 C19.7,8 15.6,12.1 15.6,17.1 C12.2,17.4 9.5,20.2 9.5,23.6 C9.5,25.5 11.0,27 12.9,27 Z"
+                    android:strokeColor="#2C0F172A"
+                    android:strokeWidth="1.0">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:endX="24"
+                            android:endY="27"
+                            android:startX="24"
+                            android:startY="8"
+                            android:type="linear">
+                            <item android:color="#FFF2F6FA" android:offset="0" />
+                            <item android:color="#FFC5D3E2" android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+            <group android:name="fog_1">
+                <path
+                    android:pathData="M10,32 L38,32"
+                    android:strokeColor="#FFE3ECF5"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="3.0" />
+            </group>
+            <group android:name="fog_2">
+                <path
+                    android:pathData="M8,37.5 L40,37.5"
+                    android:strokeColor="#FFC8D7E6"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="3.0" />
+            </group>
+            <group android:name="fog_3">
+                <path
+                    android:pathData="M13,43 L35,43"
+                    android:strokeColor="#FFB2C5D8"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="3.0" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="fog_cloud">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="2600"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="-1.0"
+                android:valueTo="1.0" />
+        </aapt:attr>
+    </target>
+    <target android:name="fog_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="2200"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="-2.2"
+                android:valueTo="2.2" />
+        </aapt:attr>
+    </target>
+    <target android:name="fog_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="2200"
+                android:startOffset="500"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="2.2"
+                android:valueTo="-2.2" />
+        </aapt:attr>
+    </target>
+    <target android:name="fog_3">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="2200"
+                android:startOffset="900"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="-2.0"
+                android:valueTo="2.0" />
+        </aapt:attr>
+    </target>
+</animated-vector>

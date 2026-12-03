@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Sleek Google Pixel outlined/slotted pill minute hand -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M95.5,34 C95.5,31.5 97.5,29.5 100,29.5 C102.5,29.5 104.5,31.5 104.5,34 L104.5,108 C104.5,110.5 102.5,112.5 100,112.5 C97.5,112.5 95.5,110.5 95.5,108 Z" />
+</vector>

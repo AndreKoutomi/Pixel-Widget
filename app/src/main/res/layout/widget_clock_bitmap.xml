@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <ImageView
+        android:id="@+id/clock_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/app_name"
+        android:scaleType="fitCenter" />
+
+    <FrameLayout
+        android:id="@+id/weather_container"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|left"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/weather_avd_clear_day"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_clear_day"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_clear_night"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_clear_night"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_partly_cloudy_day"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_partly_cloudy_day"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_partly_cloudy_night"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_partly_cloudy_night"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_cloudy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_cloudy"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_fog"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_fog"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_drizzle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_drizzle"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_rain"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_rain"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_heavy_rain"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_heavy_rain"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_snow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_snow"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/weather_avd_thunderstorm"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_weather_thunderstorm"
+            android:visibility="gone" />
+    </FrameLayout>
+</FrameLayout>

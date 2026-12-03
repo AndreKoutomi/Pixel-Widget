@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="48dp"
+            android:height="48dp"
+            android:viewportWidth="48"
+            android:viewportHeight="48">
+            <group android:name="drop_1">
+                <path
+                    android:pathData="M16,29 L14.5,34"
+                    android:strokeColor="#FF4FC3F7"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.8" />
+            </group>
+            <group android:name="drop_2">
+                <path
+                    android:pathData="M24,29 L22.5,34"
+                    android:strokeColor="#FF4FC3F7"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.8" />
+            </group>
+            <group android:name="drop_3">
+                <path
+                    android:pathData="M32,29 L30.5,34"
+                    android:strokeColor="#FF4FC3F7"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.8" />
+            </group>
+            <group android:name="cloud">
+                <path
+                    android:pathData="M13,28 L33,28 C36.9,28 40,24.9 40,21 C40,17.4 37.3,14.4 33.8,14.0 C32.7,9.4 28.5,6 23.5,6 C17.7,6 13,10.7 13,16.5 C9.1,16.8 6,20.0 6,24 C6,26.2 7.8,28 10,28 Z"
+                    android:strokeColor="#300F172A"
+                    android:strokeWidth="1.0">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:endX="23"
+                            android:endY="28"
+                            android:startX="23"
+                            android:startY="6"
+                            android:type="linear">
+                            <item android:color="#FFF4F8FC" android:offset="0" />
+                            <item android:color="#FFC5D4E3" android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="cloud">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="2400"
+                android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="-1.0"
+                android:valueTo="1.0" />
+        </aapt:attr>
+    </target>
+    <target android:name="drop_1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="1100" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
+                <objectAnimator android:duration="1100" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.5" android:valueTo="-2.2" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="drop_2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="1100" android:startOffset="360" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
+                <objectAnimator android:duration="1100" android:startOffset="360" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.5" android:valueTo="-2.2" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="drop_3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="1100" android:startOffset="720" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
+                <objectAnimator android:duration="1100" android:startOffset="720" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.5" android:valueTo="-2.2" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>
