@@ -42,7 +42,7 @@
       <td align="center"><strong>Polices & graisses</strong></td>
     </tr>
     <tr>
-      <td><img src="docs/screenshots/00_homescreen_widget.png" alt="Widget Pixel Widget sur l'écran d'accueil" width="250" /></td>
+      <td><img src="docs/screenshots/00_homescreen_widget.jpg" alt="Widget Pixel Widget sur l'écran d'accueil" width="250" /></td>
       <td><img src="docs/screenshots/01_hub.png" alt="Écran principal Pixel Widget" width="250" /></td>
       <td><img src="docs/screenshots/02_fonts.png" alt="Sélection de polices" width="250" /></td>
     </tr>
