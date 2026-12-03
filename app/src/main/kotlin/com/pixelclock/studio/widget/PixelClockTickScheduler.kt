@@ -33,7 +33,7 @@ object PixelClockTickScheduler {
   }
 
   private fun buildPendingIntent(context: Context): PendingIntent {
-    val intent = Intent(context, PixelClockWidgetReceiver::class.java).apply {
+    val intent = Intent(context, PixelClockTickReceiver::class.java).apply {
       action = ACTION_CLOCK_TICK
     }
     return PendingIntent.getBroadcast(

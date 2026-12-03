@@ -171,7 +171,8 @@ class ClockConfigRepository(private val context: Context) {
 
   fun importConfigJson(raw: String): Result<ClockWidgetConfig> {
     return runCatching {
-      json.decodeFromString<ClockWidgetConfig>(raw.trim())
+      require(raw.length <= 64 * 1024) { "Fichier JSON trop volumineux" }
+      json.decodeFromString<ClockWidgetConfig>(raw.trim()).sanitized()
     }
   }
 }

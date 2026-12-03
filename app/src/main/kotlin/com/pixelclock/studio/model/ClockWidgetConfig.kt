@@ -301,6 +301,24 @@ data class ClockWidgetConfig(
 ) {
   val effectiveDateFont: ClockFont get() = dateFont ?: font
   val hasEffectiveWeather: Boolean get() = showWeather || style == ClockStyle.PIXEL_WEATHER
+
+  fun sanitized(): ClockWidgetConfig {
+    fun safeFloat(value: Float, min: Float, max: Float, fallback: Float): Float {
+      return if (value.isFinite()) value.coerceIn(min, max) else fallback
+    }
+    return copy(
+      id = id.take(64).ifBlank { "default" },
+      name = name.take(64).ifBlank { style.label },
+      sizeScale = safeFloat(sizeScale, 0.6f, 1.8f, 1.0f),
+      dateScale = safeFloat(dateScale, 0.55f, 1.6f, 1.0f),
+      dateGapScale = safeFloat(dateGapScale, 0.0f, 1.5f, 0.25f),
+      digitSpacing = safeFloat(digitSpacing, 0.8f, 1.3f, 1.0f),
+      clockOpacity = safeFloat(clockOpacity, 0.15f, 1.0f, 1.0f),
+      backgroundOpacity = safeFloat(backgroundOpacity, 0.0f, 1.0f, 0.25f),
+      shadowIntensity = safeFloat(shadowIntensity, 0.1f, 1.0f, 0.55f),
+      cityLabel = cityLabel.take(40),
+    )
+  }
 }
 
 object DefaultClockPresets {

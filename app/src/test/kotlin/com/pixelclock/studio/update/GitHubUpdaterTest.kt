@@ -28,4 +28,13 @@ class GitHubUpdaterTest {
     assertFalse(GitHubUpdater.isRemoteNewer("0.9.9", "1.0"))
     assertFalse(GitHubUpdater.isRemoteNewer("1.1", "1.2"))
   }
+
+  @Test
+  fun isAllowedGitHubUrl_acceptsOnlyOfficialHttpsGitHubHosts() {
+    assertTrue(GitHubUpdater.isAllowedGitHubUrl("https://github.com/AndreKoutomi/Pixel-Widget/releases/download/v1.0/app.apk"))
+    assertTrue(GitHubUpdater.isAllowedGitHubUrl("https://objects.githubusercontent.com/github-production-release-asset/123"))
+    assertFalse(GitHubUpdater.isAllowedGitHubUrl("http://github.com/AndreKoutomi/Pixel-Widget"))
+    assertFalse(GitHubUpdater.isAllowedGitHubUrl("https://evil-github.com/malware.apk"))
+    assertFalse(GitHubUpdater.isAllowedGitHubUrl("file:///sdcard/evil.apk"))
+  }
 }

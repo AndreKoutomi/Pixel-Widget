@@ -44,4 +44,29 @@ class WallpaperAdaptiveColorEngineTest {
     assertTrue(names.contains("HIGH_CONTRAST"))
     assertEquals(8, MonetColorGroup.entries.size)
   }
+
+  @Test
+  fun sanitized_clampsExtremeAndNonFiniteValues() {
+    val unsafe = ClockWidgetConfig(
+      id = "   ",
+      name = "A".repeat(120),
+      sizeScale = 999f,
+      dateScale = -10f,
+      dateGapScale = Float.NaN,
+      digitSpacing = Float.POSITIVE_INFINITY,
+      clockOpacity = -1f,
+      backgroundOpacity = 5f,
+      shadowIntensity = 0f,
+    )
+    val safe = unsafe.sanitized()
+    assertEquals("default", safe.id)
+    assertEquals(64, safe.name.length)
+    assertEquals(1.8f, safe.sizeScale)
+    assertEquals(0.55f, safe.dateScale)
+    assertEquals(0.25f, safe.dateGapScale)
+    assertEquals(1.0f, safe.digitSpacing)
+    assertEquals(0.15f, safe.clockOpacity)
+    assertEquals(1.0f, safe.backgroundOpacity)
+    assertEquals(0.1f, safe.shadowIntensity)
+  }
 }

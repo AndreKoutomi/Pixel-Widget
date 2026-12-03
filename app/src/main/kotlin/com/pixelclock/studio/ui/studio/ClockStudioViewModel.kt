@@ -241,14 +241,18 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { it.copy(downloadProgress = progress) }
       }
       result.onSuccess { apkFile ->
+        val launched = GitHubUpdater.launchApkInstaller(context, apkFile)
         _uiState.update {
           it.copy(
             isDownloadingUpdate = false,
-            downloadProgress = 1f,
-            updateStatusText = "Téléchargement terminé, installation…",
+            downloadProgress = if (launched) 1f else 0f,
+            updateStatusText = if (launched) {
+              "Téléchargement terminé, installation…"
+            } else {
+              "Signature de l'APK invalide : mise à jour annulée"
+            },
           )
         }
-        GitHubUpdater.launchApkInstaller(context, apkFile)
       }.onFailure { err ->
         _uiState.update {
           it.copy(
