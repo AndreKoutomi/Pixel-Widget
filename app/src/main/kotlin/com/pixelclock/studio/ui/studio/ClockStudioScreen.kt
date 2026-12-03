@@ -16,11 +16,23 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -281,12 +293,17 @@ fun ClockStudioScreen(
           .fillMaxSize()
           .padding(innerPadding),
         transitionSpec = {
+          val slideSpec = spring<IntOffset>(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+          )
+          val fadeSpec = spring<Float>(stiffness = Spring.StiffnessMedium)
           if (targetState == StudioSection.HUB) {
-            (fadeIn() + slideInHorizontally { -it / 6 }) togetherWith
-              (fadeOut() + slideOutHorizontally { it / 6 })
+            (fadeIn(fadeSpec) + slideInHorizontally(slideSpec) { -it / 5 } + scaleIn(initialScale = 0.96f)) togetherWith
+              (fadeOut(fadeSpec) + slideOutHorizontally(slideSpec) { it / 5 } + scaleOut(targetScale = 0.96f))
           } else {
-            (fadeIn() + slideInHorizontally { it / 6 }) togetherWith
-              (fadeOut() + slideOutHorizontally { -it / 6 })
+            (fadeIn(fadeSpec) + slideInHorizontally(slideSpec) { it / 5 } + scaleIn(initialScale = 0.96f)) togetherWith
+              (fadeOut(fadeSpec) + slideOutHorizontally(slideSpec) { -it / 5 } + scaleOut(targetScale = 0.96f))
           }
         },
         label = "expressiveSectionNav",
@@ -474,10 +491,18 @@ private fun Android17ExpressiveTopBar(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    if (showBackButton) {
+    AnimatedVisibility(
+      visible = showBackButton,
+      enter = fadeIn() + scaleIn(initialScale = 0.8f),
+      exit = fadeOut() + scaleOut(targetScale = 0.8f),
+    ) {
+      val (backInteraction, backScale) = rememberExpressiveInteractionSource(0.90f)
       Surface(
         onClick = onBackClick,
-        modifier = Modifier.size(40.dp),
+        interactionSource = backInteraction,
+        modifier = Modifier
+          .size(40.dp)
+          .graphicsLayer { scaleX = backScale; scaleY = backScale },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
       ) {
@@ -502,10 +527,18 @@ private fun Android17ExpressiveTopBar(
       modifier = Modifier.weight(1f),
     )
 
-    if (showAddWidgetAction) {
+    AnimatedVisibility(
+      visible = showAddWidgetAction,
+      enter = fadeIn() + scaleIn(initialScale = 0.8f),
+      exit = fadeOut() + scaleOut(targetScale = 0.8f),
+    ) {
+      val (addInteraction, addScale) = rememberExpressiveInteractionSource(0.90f)
       Surface(
         onClick = onAddWidgetClick,
-        modifier = Modifier.size(40.dp),
+        interactionSource = addInteraction,
+        modifier = Modifier
+          .size(40.dp)
+          .graphicsLayer { scaleX = addScale; scaleY = addScale },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
       ) {
@@ -520,9 +553,16 @@ private fun Android17ExpressiveTopBar(
       }
     }
 
-    if (showApplyAction) {
+    AnimatedVisibility(
+      visible = showApplyAction,
+      enter = fadeIn() + scaleIn(initialScale = 0.85f),
+      exit = fadeOut() + scaleOut(targetScale = 0.85f),
+    ) {
+      val (applyInteraction, applyScale) = rememberExpressiveInteractionSource(0.93f)
       Button(
         onClick = onApplyClick,
+        interactionSource = applyInteraction,
+        modifier = Modifier.graphicsLayer { scaleX = applyScale; scaleY = applyScale },
         shape = CircleShape,
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
@@ -538,7 +578,7 @@ private fun Android17ExpressiveTopBar(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-          text = "Appliquer",
+          text = stringResource(R.string.hub_apply),
           style = MaterialTheme.typography.labelLarge,
           fontWeight = FontWeight.Bold,
         )
@@ -662,29 +702,44 @@ private fun Android17SettingsHub(
       ) {
         Spacer(Modifier.height(10.dp))
 
-    // Centered Expressive floating pill button
-    val pillBg = if (hasUnsavedChanges) {
-      MaterialTheme.colorScheme.primary
-    } else {
-      MaterialTheme.colorScheme.surfaceContainerLowest
-    }
-    val pillContent = if (hasUnsavedChanges) {
-      MaterialTheme.colorScheme.onPrimary
-    } else {
-      MaterialTheme.colorScheme.onSurface
-    }
+    // Centered Expressive floating pill button with spring transitions
+    val pillBg by animateColorAsState(
+      targetValue = if (hasUnsavedChanges) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLowest,
+      animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+      label = "pillBg",
+    )
+    val pillContent by animateColorAsState(
+      targetValue = if (hasUnsavedChanges) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+      animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+      label = "pillContent",
+    )
+    val pillElevation by animateDpAsState(
+      targetValue = if (hasUnsavedChanges) 4.dp else 1.dp,
+      animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+      label = "pillElevation",
+    )
     val pillLabel = when {
       isSaving -> stringResource(R.string.hub_saving)
       activeWidgetIds.isEmpty() -> stringResource(R.string.hub_add_to_screen)
       hasUnsavedChanges -> stringResource(R.string.hub_save_changes)
       else -> stringResource(R.string.hub_applied)
     }
+    val (pillInteraction, pillScale) = rememberExpressiveInteractionSource(0.94f)
 
     Surface(
       onClick = onApplyClick,
+      interactionSource = pillInteraction,
+      modifier = Modifier
+        .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
+        .animateContentSize(
+          animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+          ),
+        ),
       shape = CircleShape,
       color = pillBg,
-      shadowElevation = if (hasUnsavedChanges) 3.dp else 1.dp,
+      shadowElevation = pillElevation,
     ) {
       Row(
         modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
@@ -697,12 +752,20 @@ private fun Android17SettingsHub(
           size = 18.dp,
           tint = if (hasUnsavedChanges) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
         )
-        Text(
-          text = pillLabel,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-          color = pillContent,
-        )
+        AnimatedContent(
+          targetState = pillLabel,
+          transitionSpec = {
+            (fadeIn() + scaleIn(initialScale = 0.94f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.94f))
+          },
+          label = "pillLabelAnim",
+        ) { label ->
+          Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = pillContent,
+          )
+        }
       }
     }
 
@@ -1140,6 +1203,23 @@ private fun ActiveWallpaperPhonePreview(
 }
 
 @Composable
+private fun rememberExpressiveInteractionSource(
+  pressedScale: Float = 0.965f,
+): Pair<MutableInteractionSource, Float> {
+  val interactionSource = remember { MutableInteractionSource() }
+  val isPressed by interactionSource.collectIsPressedAsState()
+  val scale by animateFloatAsState(
+    targetValue = if (isPressed) pressedScale else 1f,
+    animationSpec = spring(
+      dampingRatio = Spring.DampingRatioMediumBouncy,
+      stiffness = Spring.StiffnessMediumLow,
+    ),
+    label = "expressivePressScale",
+  )
+  return interactionSource to scale
+}
+
+@Composable
 private fun ExpressiveSettingsRow(
   title: String,
   subtitle: String,
@@ -1148,9 +1228,13 @@ private fun ExpressiveSettingsRow(
   onClick: () -> Unit,
   trailing: @Composable () -> Unit,
 ) {
+  val (interactionSource, pressScale) = rememberExpressiveInteractionSource(0.975f)
   Surface(
     onClick = onClick,
-    modifier = Modifier.fillMaxWidth(),
+    interactionSource = interactionSource,
+    modifier = Modifier
+      .fillMaxWidth()
+      .graphicsLayer { scaleX = pressScale; scaleY = pressScale },
     shape = expressiveGroupShape(position),
     color = MaterialTheme.colorScheme.surfaceContainerLowest,
   ) {
@@ -1392,14 +1476,18 @@ private fun StyleGridSheet(
         )
       }
 
+      val (styleInteraction, styleScale) = rememberExpressiveInteractionSource(0.94f)
+      val tileBg by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "styleTileBg",
+      )
       Surface(
         onClick = { onSelectStyle(style) },
+        interactionSource = styleInteraction,
+        modifier = Modifier.graphicsLayer { scaleX = styleScale; scaleY = styleScale },
         shape = RoundedCornerShape(24.dp),
-        color = if (selected) {
-          MaterialTheme.colorScheme.primaryContainer
-        } else {
-          MaterialTheme.colorScheme.surfaceContainerLowest
-        },
+        color = tileBg,
         border = if (selected) {
           BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
         } else {
@@ -3193,9 +3281,13 @@ private fun ExpressiveSwitchCard(
   onCheckedChange: (Boolean) -> Unit,
   position: GroupPosition,
 ) {
+  val (switchInteraction, switchScale) = rememberExpressiveInteractionSource(0.975f)
   Surface(
     onClick = { onCheckedChange(!checked) },
-    modifier = Modifier.fillMaxWidth(),
+    interactionSource = switchInteraction,
+    modifier = Modifier
+      .fillMaxWidth()
+      .graphicsLayer { scaleX = switchScale; scaleY = switchScale },
     shape = expressiveGroupShape(position),
     color = MaterialTheme.colorScheme.surfaceContainerLowest,
   ) {
@@ -3743,14 +3835,18 @@ private fun PresetsGallerySheet(
       val selected = currentConfig.style == entry.config.style &&
         currentConfig.font == entry.config.font &&
         currentConfig.monetGroup == entry.config.monetGroup
+      val (presetInteraction, presetScale) = rememberExpressiveInteractionSource(0.94f)
+      val cardBg by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "presetCardBg",
+      )
       Surface(
         onClick = { onSelectPreset(entry.config) },
+        interactionSource = presetInteraction,
+        modifier = Modifier.graphicsLayer { scaleX = presetScale; scaleY = presetScale },
         shape = RoundedCornerShape(24.dp),
-        color = if (selected) {
-          MaterialTheme.colorScheme.primaryContainer
-        } else {
-          MaterialTheme.colorScheme.surfaceContainerLowest
-        },
+        color = cardBg,
         border = if (selected) {
           BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
         } else {
