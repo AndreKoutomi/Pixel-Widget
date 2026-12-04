@@ -110,6 +110,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -1440,14 +1441,17 @@ private fun StyleGridSheet(
       isExactPixelSample = false,
     )
   }
-  val unselectedThumbAnalysis = remember {
+  val thumbBgColor = MaterialTheme.colorScheme.surfaceContainer
+  val thumbBgArgb = thumbBgColor.toArgb()
+  val isThumbBgDark = androidx.core.graphics.ColorUtils.calculateLuminance(thumbBgArgb) < 0.45
+  val unselectedThumbAnalysis = remember(thumbBgArgb, isThumbBgDark) {
     WallpaperZoneAnalysis(
-      backdropColor = 0xFFEFEBF6.toInt(),
-      secondaryBackdropColor = 0xFFEFEBF6.toInt(),
-      tertiaryBackdropColor = 0xFFEFEBF6.toInt(),
-      averageLuminance = 0.85,
+      backdropColor = thumbBgArgb,
+      secondaryBackdropColor = thumbBgArgb,
+      tertiaryBackdropColor = thumbBgArgb,
+      averageLuminance = if (isThumbBgDark) 0.08 else 0.85,
       contrastComplexity = 0.0,
-      prefersDarkForeground = true,
+      prefersDarkForeground = !isThumbBgDark,
       isExactPixelSample = false,
     )
   }

@@ -227,9 +227,24 @@ object WallpaperAdaptiveColorEngine {
     )
 
     val analysis = sampleBitmapRegion(fullBmp, bounds)
+    val cropX = (bounds.left * targetW).roundToInt().coerceIn(0, targetW - 1)
+    val cropY = (bounds.top * targetH).roundToInt().coerceIn(0, targetH - 1)
+    val cropW = ((bounds.right - bounds.left) * targetW).roundToInt().coerceIn(1, targetW - cropX)
+    val cropH = ((bounds.bottom - bounds.top) * targetH).roundToInt().coerceIn(1, targetH - cropY)
+    runCatching {
+      val cropped = Bitmap.createBitmap(fullBmp, cropX, cropY, cropW, cropH)
+      val small = Bitmap.createScaledBitmap(cropped, 128, 128, true)
+      if (cropped !== small) cropped.recycle()
+      cachedBackdropCrop = small
+    }
     fullBmp.recycle()
     return analysis
   }
+
+  @Volatile
+  private var cachedBackdropCrop: Bitmap? = null
+
+  fun getCachedBackdropCrop(): Bitmap? = cachedBackdropCrop?.takeIf { !it.isRecycled }
 
   private fun sampleBitmapRegion(
     bmp: Bitmap,
