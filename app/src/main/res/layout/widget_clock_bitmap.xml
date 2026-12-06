@@ -172,5 +172,170 @@
             android:maxHeight="500dp"
             android:indeterminateDrawable="@drawable/avd_weather_thunderstorm"
             android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_clear_day"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_clear_day"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_clear_night"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_clear_night"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_partly_cloudy_day"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_partly_cloudy_day"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_partly_cloudy_night"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_partly_cloudy_night"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_cloudy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_cloudy"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_fog"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_fog"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_drizzle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_drizzle"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_rain"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_rain"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_heavy_rain"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_heavy_rain"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_snow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_snow"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/lucide_avd_thunderstorm"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateOnly="true"
+            android:indeterminateBehavior="repeat"
+            android:indeterminateTintMode="src_in"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:maxWidth="500dp"
+            android:maxHeight="500dp"
+            android:indeterminateDrawable="@drawable/avd_lucide_weather_thunderstorm"
+            android:visibility="gone" />
     </FrameLayout>
 </FrameLayout>

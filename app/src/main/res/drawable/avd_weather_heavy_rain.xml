@@ -41,38 +41,38 @@
     </aapt:attr>
     <target android:name="cloud">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="2000" android:interpolator="@android:interpolator/accelerate_decelerate" android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse" android:valueFrom="-1.0" android:valueTo="1.0" />
+            <objectAnimator android:duration="900" android:interpolator="@android:interpolator/accelerate_decelerate" android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse" android:valueFrom="-1.0" android:valueTo="1.0" />
         </aapt:attr>
     </target>
     <target android:name="drop_1">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="650" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
-                <objectAnimator android:duration="650" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
+                <objectAnimator android:duration="292" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
+                <objectAnimator android:duration="292" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="drop_2">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="650" android:startOffset="160" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
-                <objectAnimator android:duration="650" android:startOffset="160" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
+                <objectAnimator android:duration="292" android:startOffset="200" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
+                <objectAnimator android:duration="292" android:startOffset="200" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="drop_3">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="650" android:startOffset="320" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
-                <objectAnimator android:duration="650" android:startOffset="320" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
+                <objectAnimator android:duration="292" android:startOffset="200" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
+                <objectAnimator android:duration="292" android:startOffset="200" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="drop_4">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="650" android:startOffset="480" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
-                <objectAnimator android:duration="650" android:startOffset="480" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
+                <objectAnimator android:duration="292" android:startOffset="216" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="10" />
+                <objectAnimator android:duration="292" android:startOffset="216" android:interpolator="@android:interpolator/linear" android:propertyName="translateX" android:repeatCount="infinite" android:valueFrom="0.8" android:valueTo="-3.2" />
             </set>
         </aapt:attr>
     </target>

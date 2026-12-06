@@ -122,6 +122,20 @@ object PixelClockWidget {
     WeatherCondition.THUNDERSTORM to R.id.weather_avd_thunderstorm,
   )
 
+  private val lucideWeatherAvdViewIds = mapOf(
+    WeatherCondition.CLEAR_DAY to R.id.lucide_avd_clear_day,
+    WeatherCondition.CLEAR_NIGHT to R.id.lucide_avd_clear_night,
+    WeatherCondition.PARTLY_CLOUDY_DAY to R.id.lucide_avd_partly_cloudy_day,
+    WeatherCondition.PARTLY_CLOUDY_NIGHT to R.id.lucide_avd_partly_cloudy_night,
+    WeatherCondition.CLOUDY to R.id.lucide_avd_cloudy,
+    WeatherCondition.FOG to R.id.lucide_avd_fog,
+    WeatherCondition.DRIZZLE to R.id.lucide_avd_drizzle,
+    WeatherCondition.RAIN to R.id.lucide_avd_rain,
+    WeatherCondition.HEAVY_RAIN to R.id.lucide_avd_heavy_rain,
+    WeatherCondition.SNOW to R.id.lucide_avd_snow,
+    WeatherCondition.THUNDERSTORM to R.id.lucide_avd_thunderstorm,
+  )
+
   private fun applyWeatherAnimatedAvd(
     views: RemoteViews,
     slot: WeatherIconSlot?,
@@ -130,11 +144,17 @@ object PixelClockWidget {
     bmpW: Int,
     bmpH: Int,
     density: Float,
+    supportsLucide: Boolean = true,
   ) {
     if (slot == null || slot.size <= 0f) {
       views.setViewVisibility(R.id.weather_container, View.GONE)
       weatherAvdViewIds.values.forEach { viewId ->
         views.setViewVisibility(viewId, View.GONE)
+      }
+      if (supportsLucide) {
+        lucideWeatherAvdViewIds.values.forEach { viewId ->
+          views.setViewVisibility(viewId, View.GONE)
+        }
       }
       return
     }
@@ -145,9 +165,25 @@ object PixelClockWidget {
     val leftPx = (offsetX + slot.centerX * fitS - iconSidePx / 2f).roundToInt().coerceAtLeast(0)
     val topPx = (offsetY + slot.centerY * fitS - iconSidePx / 2f).roundToInt().coerceAtLeast(0)
 
-    val activeViewId = weatherAvdViewIds[slot.condition] ?: R.id.weather_avd_clear_day
+    val useLucide = supportsLucide && slot.iconPack == WeatherIconPack.LUCIDE
+    val activeViewId = if (useLucide) {
+      lucideWeatherAvdViewIds[slot.condition] ?: R.id.lucide_avd_clear_day
+    } else {
+      weatherAvdViewIds[slot.condition] ?: R.id.weather_avd_clear_day
+    }
+
     weatherAvdViewIds.values.forEach { viewId ->
       views.setViewVisibility(viewId, if (viewId == activeViewId) View.VISIBLE else View.GONE)
+    }
+    if (supportsLucide) {
+      lucideWeatherAvdViewIds.values.forEach { viewId ->
+        views.setViewVisibility(viewId, if (viewId == activeViewId) View.VISIBLE else View.GONE)
+      }
+    }
+
+    if (useLucide && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val tint = slot.tintArgb ?: Color.WHITE
+      views.setColorStateList(activeViewId, "setIndeterminateTintList", ColorStateList.valueOf(tint))
     }
 
     views.setViewVisibility(R.id.weather_container, View.VISIBLE)
@@ -200,6 +236,7 @@ object PixelClockWidget {
         context = context,
         monetGroup = config.monetGroup,
         wallpaperAnalysis = zoneAnalysis,
+        highContrastLightBackdrop = config.highContrastLightBackdrop,
       )
       val primaryColor = colors.primary.toArgb()
       val secondaryColor = colors.secondary.toArgb()
@@ -246,6 +283,7 @@ object PixelClockWidget {
           bmpW = renderResult.bitmap.width,
           bmpH = renderResult.bitmap.height,
           density = density,
+          supportsLucide = false,
         )
         if (pendingIntent != null) {
           setOnClickPendingIntent(R.id.widget_root, pendingIntent)
@@ -274,6 +312,7 @@ object PixelClockWidget {
           bmpW = renderResult.bitmap.width,
           bmpH = renderResult.bitmap.height,
           density = density,
+          supportsLucide = true,
         )
         if (pendingIntent != null) {
           setOnClickPendingIntent(R.id.widget_root, pendingIntent)

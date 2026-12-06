@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="sun_svg" android:pivotX="12" android:pivotY="12">
+                <group android:name="sun_center" android:pivotX="12" android:pivotY="12">
+                    <path android:pathData="M12,8 A4,4 0 1,0 12,16 A4,4 0 1,0 12,8 Z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+                </group>
+                <path android:name="sun_rays" android:pathData="M12,2 v2 M12,20 v2 M4.93,4.93 l1.41,1.41 M17.66,17.66 l1.41,1.41 M2,12 h2 M20,12 h2 M6.34,17.66 l-1.41,1.41 M19.07,4.93 l-1.41,1.41" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="sun_svg">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.0522" android:value="14" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.0978" android:value="-6" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.1304" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="sun_center">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="1" />
+                        <keyframe android:fraction="0.0652" android:value="1.18" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="1" />
+                        <keyframe android:fraction="0.0652" android:value="1.18" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sun_rays">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.0652" android:value="0.65" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.1304" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>

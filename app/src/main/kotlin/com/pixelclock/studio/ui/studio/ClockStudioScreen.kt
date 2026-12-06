@@ -1,6 +1,7 @@
 package com.pixelclock.studio.ui.studio
 
 import android.Manifest
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.WallpaperManager
 import android.content.Context
@@ -13,6 +14,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
@@ -23,6 +25,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -59,6 +62,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -115,8 +119,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -127,6 +133,8 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pixelclock.studio.R
+import com.pixelclock.studio.model.AppLanguage
+import com.pixelclock.studio.model.AppLocaleHelper
 import com.pixelclock.studio.model.ClockAlignment
 import com.pixelclock.studio.model.ClockBackgroundStyle
 import com.pixelclock.studio.model.ClockColonStyle
@@ -156,6 +164,7 @@ import com.pixelclock.studio.widget.PixelClockCanvasRenderer
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 private enum class GroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
@@ -203,10 +212,18 @@ fun ClockStudioScreen(
   }
   val wallpaperAnalysis = uiState.wallpaperAnalysis ?: fallbackAnalysis
   val systemMonet = uiState.systemMonet ?: fallbackMonet
-  val monetSwatches = remember(uiState.monetSwatches, wallpaperAnalysis, systemMonet) {
-    uiState.monetSwatches.ifEmpty {
-      WallpaperAdaptiveColorEngine.buildAdaptiveMonetGroups(context, wallpaperAnalysis, systemMonet)
-    }
+  val realWallpaperBmp = rememberRealWallpaperBitmap(context, wallpaperAnalysis)
+  val monetSwatches = remember(
+    wallpaperAnalysis,
+    systemMonet,
+    uiState.currentConfig.highContrastLightBackdrop,
+  ) {
+    WallpaperAdaptiveColorEngine.buildAdaptiveMonetGroups(
+      context = context,
+      analysis = wallpaperAnalysis,
+      monet = systemMonet,
+      highContrastLightBackdrop = uiState.currentConfig.highContrastLightBackdrop,
+    )
   }
 
   val mediaPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -257,9 +274,7 @@ fun ClockStudioScreen(
   }
 
   Box(
-    modifier = Modifier
-      .fillMaxSize()
-      .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+    modifier = Modifier.fillMaxSize(),
   ) {
     val isAboutOrLegal = uiState.currentSection in setOf(
       StudioSection.UPDATES,
@@ -268,9 +283,16 @@ fun ClockStudioScreen(
       StudioSection.LEGAL_PRIVACY,
       StudioSection.LEGAL_LICENSES,
     )
+    val sectionTransition = updateTransition(
+      targetState = uiState.currentSection,
+      label = "expressiveSectionNav",
+    )
+    val isSettledOnHub =
+      sectionTransition.currentState == StudioSection.HUB &&
+        sectionTransition.targetState == StudioSection.HUB
 
     Scaffold(
-      containerColor = if (isOnHub) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+      containerColor = if (isSettledOnHub) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
       snackbarHost = { SnackbarHost(snackbarHostState) },
       topBar = {
         Android17ExpressiveTopBar(
@@ -284,12 +306,12 @@ fun ClockStudioScreen(
           showAddWidgetAction = isOnHub && configuringWidgetId == null,
           onAddWidgetClick = viewModel::pinNewWidget,
           showApplyAction = !isOnHub && !isAboutOrLegal,
+          applySuccessTick = uiState.applySuccessTick,
           onApplyClick = onApplyAction,
         )
       },
     ) { innerPadding ->
-      AnimatedContent(
-        targetState = uiState.currentSection,
+      sectionTransition.AnimatedContent(
         modifier = Modifier
           .fillMaxSize()
           .padding(innerPadding),
@@ -307,12 +329,12 @@ fun ClockStudioScreen(
               (fadeOut(fadeSpec) + slideOutHorizontally(slideSpec) { -it / 5 } + scaleOut(targetScale = 0.96f))
           }
         },
-        label = "expressiveSectionNav",
       ) { section ->
         if (section == StudioSection.HUB) {
           Android17SettingsHub(
             config = uiState.currentConfig,
             wallpaperAnalysis = wallpaperAnalysis,
+            realWallpaperBmp = realWallpaperBmp,
             monetSwatches = monetSwatches,
             weather = uiState.weather,
             activeWidgetIds = uiState.activeWidgetIds,
@@ -377,7 +399,8 @@ fun ClockStudioScreen(
                   onSelectGroup = viewModel::selectFontGroup,
                   onSelectFont = viewModel::updateFont,
                   onSelectDateFont = viewModel::updateDateFont,
-                  onSelectWeight = viewModel::updateWeight,
+                  onFontWeightAxisChange = viewModel::updateFontWeightAxis,
+                  onDateFontWeightAxisChange = viewModel::updateDateFontWeightAxis,
                 )
 
                 StudioSection.COLOR -> MonetAdaptiveColorSheet(
@@ -388,9 +411,8 @@ fun ClockStudioScreen(
                   hasPlacedWidget = uiState.activeWidgetIds.isNotEmpty(),
                   onSelectMonetGroup = viewModel::selectMonetGroup,
                   onRefreshMonet = viewModel::refreshSystemMonet,
+                  onHighContrastLightBackdrop = viewModel::updateHighContrastLightBackdrop,
                   onClockOpacity = viewModel::updateClockOpacity,
-                  onBackgroundStyle = viewModel::updateBackgroundStyle,
-                  onBackgroundOpacity = viewModel::updateBackgroundOpacity,
                 )
 
                 StudioSection.LAYOUT -> LayoutAndSizeSheet(
@@ -418,6 +440,7 @@ fun ClockStudioScreen(
                   isSearchingCities = uiState.isSearchingCities,
                   onShowWeather = viewModel::updateShowWeather,
                   onShowWeatherCity = viewModel::updateShowWeatherCity,
+                  onWeatherIconShadow = viewModel::updateWeatherIconShadow,
                   onWeatherUnit = viewModel::updateWeatherUnit,
                   onRefreshWeather = { viewModel.refreshLiveWeather(force = true, showToast = true) },
                   onSearchCities = viewModel::searchWeatherCities,
@@ -427,6 +450,8 @@ fun ClockStudioScreen(
 
                 StudioSection.OPTIONS -> SystemOptionsSheet(
                   config = uiState.currentConfig,
+                  appLanguage = uiState.appLanguage,
+                  onAppLanguageChange = viewModel::updateAppLanguage,
                   onUse24Hour = viewModel::updateUse24Hour,
                   onShowSeconds = viewModel::updateShowSeconds,
                   onDropShadow = viewModel::updateDropShadow,
@@ -481,6 +506,7 @@ private fun Android17ExpressiveTopBar(
   showAddWidgetAction: Boolean,
   onAddWidgetClick: () -> Unit,
   showApplyAction: Boolean,
+  applySuccessTick: Long,
   onApplyClick: () -> Unit,
 ) {
   Row(
@@ -559,30 +585,100 @@ private fun Android17ExpressiveTopBar(
       enter = fadeIn() + scaleIn(initialScale = 0.85f),
       exit = fadeOut() + scaleOut(targetScale = 0.85f),
     ) {
+      var showApplySuccess by remember { mutableStateOf(false) }
+      LaunchedEffect(applySuccessTick) {
+        if (applySuccessTick > 0L) {
+          showApplySuccess = true
+          delay(1600L)
+          showApplySuccess = false
+        }
+      }
+      LaunchedEffect(showApplyAction) {
+        if (!showApplyAction) {
+          showApplySuccess = false
+        }
+      }
+
       val (applyInteraction, applyScale) = rememberExpressiveInteractionSource(0.93f)
+      val successPopScale by animateFloatAsState(
+        targetValue = if (showApplySuccess) 1.05f else 1f,
+        animationSpec = spring(
+          dampingRatio = Spring.DampingRatioMediumBouncy,
+          stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "applySuccessScale",
+      )
+      val applyContainerColor by animateColorAsState(
+        targetValue = if (showApplySuccess) {
+          MaterialTheme.colorScheme.tertiaryContainer
+        } else {
+          MaterialTheme.colorScheme.primary
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "applyContainerColor",
+      )
+      val applyContentColor by animateColorAsState(
+        targetValue = if (showApplySuccess) {
+          MaterialTheme.colorScheme.onTertiaryContainer
+        } else {
+          MaterialTheme.colorScheme.onPrimary
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "applyContentColor",
+      )
+
       Button(
         onClick = onApplyClick,
         interactionSource = applyInteraction,
-        modifier = Modifier.graphicsLayer { scaleX = applyScale; scaleY = applyScale },
+        modifier = Modifier
+          .graphicsLayer {
+            val s = applyScale * successPopScale
+            scaleX = s
+            scaleY = s
+          }
+          .animateContentSize(
+            animationSpec = spring(
+              dampingRatio = Spring.DampingRatioMediumBouncy,
+              stiffness = Spring.StiffnessMediumLow,
+            ),
+          ),
         shape = CircleShape,
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
-          containerColor = MaterialTheme.colorScheme.primary,
-          contentColor = MaterialTheme.colorScheme.onPrimary,
+          containerColor = applyContainerColor,
+          contentColor = applyContentColor,
         ),
       ) {
-        TablerIcon(
-          resId = R.drawable.ic_tabler_check,
-          contentDescription = null,
-          size = 16.dp,
-          tint = MaterialTheme.colorScheme.onPrimary,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-          text = stringResource(R.string.hub_apply),
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Bold,
-        )
+        AnimatedContent(
+          targetState = showApplySuccess,
+          transitionSpec = {
+            (fadeIn(spring(stiffness = Spring.StiffnessMedium)) +
+              scaleIn(
+                initialScale = 0.85f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+              )) togetherWith
+              (fadeOut(spring(stiffness = Spring.StiffnessHigh)) + scaleOut(targetScale = 0.85f))
+          },
+          label = "applyButtonContent",
+        ) { applied ->
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            TablerIcon(
+              resId = R.drawable.ic_tabler_check,
+              contentDescription = null,
+              size = 16.dp,
+              tint = applyContentColor,
+            )
+            Text(
+              text = stringResource(if (applied) R.string.hub_apply_success else R.string.hub_apply),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.Bold,
+              color = applyContentColor,
+            )
+          }
+        }
       }
     }
   }
@@ -595,6 +691,7 @@ private fun Android17ExpressiveTopBar(
 private fun Android17SettingsHub(
   config: ClockWidgetConfig,
   wallpaperAnalysis: WallpaperZoneAnalysis,
+  realWallpaperBmp: Bitmap?,
   monetSwatches: List<MonetAdaptiveSwatch>,
   weather: WeatherSnapshot,
   activeWidgetIds: List<Int>,
@@ -615,7 +712,7 @@ private fun Android17SettingsHub(
       config.style == ClockStyle.PIXEL_TALL ||
       config.style == ClockStyle.PIXEL_SLIM ||
       config.style == ClockStyle.PIXEL_INLINE
-    )) || config.style == ClockStyle.PIXEL_WEATHER
+    )) || config.style.hasBuiltInWeather
 
   val activeSwatch = remember(monetSwatches, config.monetGroup) {
     monetSwatches.firstOrNull { it.group == config.monetGroup } ?: monetSwatches.firstOrNull()
@@ -684,6 +781,7 @@ private fun Android17SettingsHub(
       ActiveWallpaperPhonePreview(
         config = config,
         wallpaperAnalysis = wallpaperAnalysis,
+        realWallpaperBmp = realWallpaperBmp,
         weather = weather,
         widgetWidthDp = widgetWidthDp,
         widgetHeightDp = widgetHeightDp,
@@ -838,7 +936,7 @@ private fun Android17SettingsHub(
 
       // 2. Police et graisse
       ExpressiveSettingsRow(
-        title = "Police et graisse",
+        title = stringResource(R.string.menu_fonts_title),
         subtitle = if (config.dateFont != null) {
           "Heure : ${config.font.label} • Date : ${config.dateFont.label}"
         } else {
@@ -865,12 +963,12 @@ private fun Android17SettingsHub(
 
       // 3. Couleurs Monet (with live 3-slice Monet circle!)
       ExpressiveSettingsRow(
-        title = "Couleurs Monet",
+        title = stringResource(R.string.menu_colors_title),
         subtitle = buildString {
           append(config.monetGroup.label)
           append(" • Système adaptatif")
-          if (config.backgroundStyle != ClockBackgroundStyle.NONE) {
-            append(" • ${config.backgroundStyle.label}")
+          if (config.highContrastLightBackdrop) {
+            append(" • Contraste élevé")
           }
         },
         leadingIconRes = R.drawable.ic_tabler_palette,
@@ -899,7 +997,7 @@ private fun Android17SettingsHub(
 
       // 4. Disposition et taille
       ExpressiveSettingsRow(
-        title = "Disposition et taille",
+        title = stringResource(R.string.menu_layout_title),
         subtitle = buildString {
           append("Horloge ${(config.sizeScale * 100).roundToInt()} %")
           if (hasVisibleDate) {
@@ -923,7 +1021,7 @@ private fun Android17SettingsHub(
 
       // 5. Météo en direct
       ExpressiveSettingsRow(
-        title = "Météo en direct",
+        title = stringResource(R.string.menu_weather_title),
         subtitle = buildString {
           append(weather.formattedTemp(config.weatherUnit, withUnitLetter = true))
           append(" • ")
@@ -950,7 +1048,7 @@ private fun Android17SettingsHub(
 
       // 6. Options et système
       ExpressiveSettingsRow(
-        title = "Options et système",
+        title = stringResource(R.string.menu_options_title),
         subtitle = "Clic : ${config.tapAction.label} • ${if (config.use24Hour) "24 h" else "12 h"}",
         leadingIconRes = R.drawable.ic_tabler_adjustments_horizontal,
         position = GroupPosition.MIDDLE,
@@ -971,7 +1069,7 @@ private fun Android17SettingsHub(
       val context = LocalContext.current
       val (versionName, versionCode) = remember(context) { resolveAppVersionInfo(context) }
       ExpressiveSettingsRow(
-        title = "Mises à jour",
+        title = stringResource(R.string.menu_updates_title),
         subtitle = if (availableUpdate != null) {
           "Nouvelle version v${availableUpdate.versionName} disponible"
         } else {
@@ -994,7 +1092,7 @@ private fun Android17SettingsHub(
 
       // 8. À propos et mentions légales
       ExpressiveSettingsRow(
-        title = "À propos et mentions légales",
+        title = stringResource(R.string.menu_about_title),
         subtitle = "Pixel Widget • André Koutomi • Licences",
         leadingIconRes = R.drawable.ic_tabler_info_circle,
         position = GroupPosition.BOTTOM,
@@ -1056,6 +1154,7 @@ private fun rememberRealWallpaperBitmap(
 private fun ActiveWallpaperPhonePreview(
   config: ClockWidgetConfig,
   wallpaperAnalysis: WallpaperZoneAnalysis,
+  realWallpaperBmp: Bitmap?,
   weather: WeatherSnapshot,
   widgetWidthDp: Int?,
   widgetHeightDp: Int?,
@@ -1064,7 +1163,6 @@ private fun ActiveWallpaperPhonePreview(
   scrollProgress: Float,
 ) {
   val context = LocalContext.current
-  val realWallpaperBmp = rememberRealWallpaperBitmap(context, wallpaperAnalysis)
   val dm = context.resources.displayMetrics
   val screenWdp = (dm.widthPixels / dm.density).coerceAtLeast(320f)
   val screenHdp = (dm.heightPixels / dm.density).coerceAtLeast(640f)
@@ -1255,7 +1353,7 @@ private fun ExpressiveSettingsRow(
 
       Column(
         modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
       ) {
         Text(
           text = title,
@@ -1465,26 +1563,22 @@ private fun StyleGridSheet(
   ) {
     items(ClockStyle.entries, key = { it.name }) { style ->
       val selected = style == selectedStyle
-      val isGlassStyle = style == ClockStyle.FROSTED_GLASS ||
-        style == ClockStyle.GLASSMORPHISM ||
-        style == ClockStyle.LIQUID_GLASS ||
-        style == ClockStyle.TRANSLUCENT
       val previewConfig = remember(style) {
         ClockWidgetConfig(
           style = style,
           font = style.defaultFont,
-          monetGroup = if (isGlassStyle || style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS) {
+          monetGroup = if (style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS || style.hasBuiltInWeather) {
             MonetColorGroup.EXPRESSIVE
           } else {
             MonetColorGroup.MONOCHROME
           },
           weight = style.defaultWeight,
-          showDate = style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS || style == ClockStyle.PIXEL_WEATHER,
+          showDate = style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS || style.hasBuiltInWeather,
           showSeconds = false,
           dropShadow = false,
           sizeScale = 1.35f,
           orientation = style.defaultOrientation,
-          showWeather = style == ClockStyle.PIXEL_WEATHER || style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS,
+          showWeather = style.hasBuiltInWeather || style == ClockStyle.COLOR_OS || style == ClockStyle.HYPER_OS,
         )
       }
 
@@ -1516,9 +1610,7 @@ private fun StyleGridSheet(
               .size(72.dp)
               .clip(RoundedCornerShape(18.dp))
               .background(
-                if (isGlassStyle) {
-                  Brush.linearGradient(listOf(Color(0xFF3E638E), Color(0xFF7D5586)))
-                } else if (selected) {
+                if (selected) {
                   Brush.linearGradient(listOf(Color(0xFF151722), Color(0xFF151722)))
                 } else {
                   val c = MaterialTheme.colorScheme.surfaceContainer
@@ -1531,7 +1623,7 @@ private fun StyleGridSheet(
               config = previewConfig,
               size = 62.dp,
               now = now,
-              wallpaperAnalysis = if (selected || isGlassStyle) selectedThumbAnalysis else unselectedThumbAnalysis,
+              wallpaperAnalysis = if (selected) selectedThumbAnalysis else unselectedThumbAnalysis,
               weather = weather,
             )
           }
@@ -1556,7 +1648,7 @@ private fun StyleGridSheet(
 /**
  * Sub-page 2: Police et graisse (66 fonts for Clock AND independently for Date).
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
 @Composable
 private fun FontGridSheet(
   config: ClockWidgetConfig,
@@ -1567,7 +1659,8 @@ private fun FontGridSheet(
   onSelectGroup: (FontGroup) -> Unit,
   onSelectFont: (ClockFont) -> Unit,
   onSelectDateFont: (ClockFont?) -> Unit,
-  onSelectWeight: (ClockWeight) -> Unit,
+  onFontWeightAxisChange: (Int) -> Unit,
+  onDateFontWeightAxisChange: (Int) -> Unit,
 ) {
   val filteredFonts = remember(selectedGroup) {
     if (selectedGroup == FontGroup.ALL) {
@@ -1675,26 +1768,49 @@ private fun FontGridSheet(
       }
     }
 
-    if (!isEditingDate) {
-      SingleChoiceSegmentedButtonRow(
-        modifier = Modifier.fillMaxWidth(),
+    val activeWeightAxis = if (isEditingDate) {
+      config.effectiveDateWeightAxis
+    } else {
+      config.effectiveWeightAxis
+    }
+
+    Surface(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(22.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+      Column(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
       ) {
-        ClockWeight.entries.forEachIndexed { index, weight ->
-          SegmentedButton(
-            selected = config.weight == weight,
-            onClick = { onSelectWeight(weight) },
-            shape = SegmentedButtonDefaults.itemShape(index = index, count = ClockWeight.entries.size),
-            icon = {},
-          ) {
-            Text(
-              text = weight.label,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              fontSize = 12.sp,
-              fontWeight = FontWeight.SemiBold,
-            )
-          }
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          CardTitleWithIcon(
+            iconRes = R.drawable.ic_tabler_typography,
+            title = if (isEditingDate) "Graisse de la date" else "Graisse de la police",
+          )
+          Text(
+            text = "$activeWeightAxis • ${ClockWeight.labelForAxis(activeWeightAxis)}",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+          )
         }
+        Slider(
+          value = activeWeightAxis.toFloat(),
+          onValueChange = { raw ->
+            val snapped = ((raw / 10f).roundToInt() * 10).coerceIn(100, 900)
+            if (isEditingDate) {
+              onDateFontWeightAxisChange(snapped)
+            } else {
+              onFontWeightAxisChange(snapped)
+            }
+          },
+          valueRange = 100f..900f,
+        )
       }
     }
 
@@ -1709,8 +1825,21 @@ private fun FontGridSheet(
     ) {
       items(filteredFonts, key = { it.name }) { font ->
         val selected = font == activeSelectedFont && (!isEditingDate || config.dateFont != null)
-        val fontFamily = remember(font.fontRes) {
-          FontFamily(Font(font.fontRes))
+        val previewAxis = ((activeWeightAxis + 25) / 50) * 50
+        val fontFamily = remember(font.fontRes, font.isVariableWeight, previewAxis) {
+          if (font.isVariableWeight) {
+            FontFamily(
+              Font(
+                resId = font.fontRes,
+                weight = FontWeight(previewAxis.coerceIn(100, 900)),
+                variationSettings = FontVariation.Settings(
+                  FontVariation.weight(previewAxis.coerceIn(100, 900)),
+                ),
+              )
+            )
+          } else {
+            FontFamily(Font(font.fontRes))
+          }
         }
         Surface(
           onClick = {
@@ -1740,16 +1869,7 @@ private fun FontGridSheet(
               text = sampleText,
               fontFamily = fontFamily,
               fontSize = if (isEditingDate) 16.sp else 24.sp,
-              fontWeight = if (isEditingDate) {
-                FontWeight.Normal
-              } else {
-                when (config.weight) {
-                  ClockWeight.LIGHT -> FontWeight.Light
-                  ClockWeight.REGULAR -> FontWeight.Normal
-                  ClockWeight.BOLD -> FontWeight.Bold
-                  ClockWeight.BLACK -> FontWeight.Black
-                }
-              },
+              fontWeight = FontWeight(activeWeightAxis.coerceIn(100, 900)),
               color = if (selected) {
                 MaterialTheme.colorScheme.onPrimaryContainer
               } else {
@@ -1804,9 +1924,8 @@ private fun MonetAdaptiveColorSheet(
   hasPlacedWidget: Boolean,
   onSelectMonetGroup: (MonetColorGroup) -> Unit,
   onRefreshMonet: () -> Unit,
+  onHighContrastLightBackdrop: (Boolean) -> Unit,
   onClockOpacity: (Float) -> Unit,
-  onBackgroundStyle: (ClockBackgroundStyle) -> Unit,
-  onBackgroundOpacity: (Float) -> Unit,
 ) {
   val monetBands = remember(systemMonet) {
     listOf(
@@ -2023,11 +2142,20 @@ private fun MonetAdaptiveColorSheet(
       }
     }
 
-    // 2. Advanced transparency & backdrop container group
+    // 2. High-contrast light-backdrop toggle & clock opacity
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      ExpressiveSwitchCard(
+        title = "Contraste élevé (fond clair)",
+        subtitle = "Renforce les teintes Monet pour une lisibilité maximale sur les fonds d'écran clairs",
+        iconRes = R.drawable.ic_tabler_contrast_2,
+        checked = config.highContrastLightBackdrop,
+        onCheckedChange = onHighContrastLightBackdrop,
+        position = GroupPosition.TOP,
+      )
+
       Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = expressiveGroupShape(GroupPosition.TOP),
+        shape = expressiveGroupShape(GroupPosition.BOTTOM),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
       ) {
         Column(
@@ -2055,79 +2183,6 @@ private fun MonetAdaptiveColorSheet(
             onValueChange = onClockOpacity,
             valueRange = 0.35f..1.0f,
           )
-        }
-      }
-
-      val hasBackground = config.backgroundStyle != ClockBackgroundStyle.NONE
-      Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = expressiveGroupShape(if (hasBackground) GroupPosition.MIDDLE else GroupPosition.BOTTOM),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-      ) {
-        Column(
-          modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          CardTitleWithIcon(
-            iconRes = R.drawable.ic_tabler_layers_intersect,
-            title = "Arrière-plan du widget",
-          )
-          SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            ClockBackgroundStyle.entries.forEachIndexed { index, bgStyle ->
-              SegmentedButton(
-                selected = config.backgroundStyle == bgStyle,
-                onClick = { onBackgroundStyle(bgStyle) },
-                shape = SegmentedButtonDefaults.itemShape(
-                  index = index,
-                  count = ClockBackgroundStyle.entries.size,
-                ),
-                icon = {},
-              ) {
-                Text(
-                  text = bgStyle.label,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                  fontSize = 12.sp,
-                  fontWeight = FontWeight.SemiBold,
-                )
-              }
-            }
-          }
-        }
-      }
-
-      if (hasBackground) {
-        Surface(
-          modifier = Modifier.fillMaxWidth(),
-          shape = expressiveGroupShape(GroupPosition.BOTTOM),
-          color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ) {
-          Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              CardTitleWithIcon(
-                iconRes = R.drawable.ic_tabler_contrast_2,
-                title = "Opacité du fond",
-              )
-              Text(
-                text = "${(config.backgroundOpacity.coerceIn(0.10f, 0.85f) * 100).roundToInt()} %",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-              )
-            }
-            Slider(
-              value = config.backgroundOpacity.coerceIn(0.10f, 0.85f),
-              onValueChange = onBackgroundOpacity,
-              valueRange = 0.10f..0.85f,
-            )
-          }
         }
       }
     }
@@ -2160,9 +2215,9 @@ private fun LayoutAndSizeSheet(
     config.style == ClockStyle.PIXEL_SLIM ||
     config.style == ClockStyle.PIXEL_INLINE
 
-  val hasVisibleDate = (config.showDate && supportsDateToggle) || config.style == ClockStyle.PIXEL_WEATHER
+  val hasVisibleDate = (config.showDate && supportsDateToggle) || config.style.hasBuiltInWeather
   val showsColon = !config.style.isAnalog && (
-    config.orientation == ClockOrientation.HORIZONTAL || config.style == ClockStyle.PIXEL_WEATHER
+    config.orientation == ClockOrientation.HORIZONTAL || config.style.hasBuiltInWeather
     )
 
   Column(
@@ -2385,7 +2440,7 @@ private fun LayoutAndSizeSheet(
       }
     }
 
-    if (supportsDateToggle || hasVisibleDate || config.style == ClockStyle.PIXEL_WEATHER) {
+    if (supportsDateToggle || hasVisibleDate || config.style.hasBuiltInWeather) {
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (supportsDateToggle) {
           ExpressiveSwitchCard(
@@ -2479,7 +2534,7 @@ private fun LayoutAndSizeSheet(
             }
           }
 
-          val showWeatherLink = config.style == ClockStyle.PIXEL_WEATHER || config.showWeather
+          val showWeatherLink = config.style.hasBuiltInWeather || config.showWeather
 
           Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -2557,7 +2612,7 @@ private fun LayoutAndSizeSheet(
           }
         }
 
-        if (config.style == ClockStyle.PIXEL_WEATHER || config.showWeather) {
+        if (config.style.hasBuiltInWeather || config.showWeather) {
           Surface(
             onClick = onOpenWeather,
             modifier = Modifier.fillMaxWidth(),
@@ -2624,6 +2679,7 @@ private fun WeatherConfigSheet(
   isSearchingCities: Boolean,
   onShowWeather: (Boolean) -> Unit,
   onShowWeatherCity: (Boolean) -> Unit,
+  onWeatherIconShadow: (Boolean) -> Unit,
   onWeatherUnit: (WeatherUnit) -> Unit,
   onRefreshWeather: () -> Unit,
   onSearchCities: (String) -> Unit,
@@ -2666,6 +2722,7 @@ private fun WeatherConfigSheet(
             condition = weather.condition,
             size = 64.dp,
             animated = true,
+            withShadow = config.weatherIconShadow,
           )
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(
@@ -2762,11 +2819,11 @@ private fun WeatherConfigSheet(
 
     // Weather Display Toggles
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      val lockedByStyle = config.style == ClockStyle.PIXEL_WEATHER
+      val lockedByStyle = config.style.hasBuiltInWeather
       ExpressiveSwitchCard(
         title = "Afficher sur l'horloge",
         subtitle = if (lockedByStyle) {
-          "Toujours visible sur le style Météo"
+          "Toujours visible sur ce style météo"
         } else {
           "Ajoute l'icône animée et la température sur le widget"
         },
@@ -2790,6 +2847,15 @@ private fun WeatherConfigSheet(
           position = GroupPosition.MIDDLE,
         )
       }
+
+      ExpressiveSwitchCard(
+        title = "Ombre des icônes météo",
+        subtitle = "Ajoute une ombre portée sous l'icône météo",
+        iconRes = R.drawable.ic_tabler_shadow,
+        checked = config.weatherIconShadow,
+        onCheckedChange = onWeatherIconShadow,
+        position = GroupPosition.MIDDLE,
+      )
 
       Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -2986,6 +3052,8 @@ private fun WeatherMetricChip(
 @Composable
 private fun SystemOptionsSheet(
   config: ClockWidgetConfig,
+  appLanguage: AppLanguage,
+  onAppLanguageChange: (AppLanguage) -> Unit,
   onUse24Hour: (Boolean) -> Unit,
   onShowSeconds: (Boolean) -> Unit,
   onDropShadow: (Boolean) -> Unit,
@@ -3044,6 +3112,53 @@ private fun SystemOptionsSheet(
       .padding(bottom = 16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
+    // App language selector (Android 13+ LocaleManager + API 31-32 fallback)
+    Surface(
+      modifier = Modifier.fillMaxWidth(),
+      shape = expressiveGroupShape(GroupPosition.SINGLE),
+      color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+      val uiLocale = remember(context, appLanguage) { AppLocaleHelper.resolveLocale(context) }
+      Column(
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        CardTitleWithIcon(
+          iconRes = R.drawable.ic_tabler_typography,
+          title = stringResource(R.string.lang_section_title),
+        )
+        Text(
+          text = stringResource(R.string.lang_section_subtitle),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          items(AppLanguage.entries, key = { it.name }) { lang ->
+            val selected = appLanguage == lang
+            FilterChip(
+              selected = selected,
+              onClick = {
+                if (appLanguage != lang) {
+                  onAppLanguageChange(lang)
+                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    (context as? Activity)?.recreate()
+                  }
+                }
+              },
+              label = {
+                Text(
+                  text = lang.displayLabel(uiLocale),
+                  fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                )
+              },
+            )
+          }
+        }
+      }
+    }
+
     Surface(
       modifier = Modifier.fillMaxWidth(),
       shape = expressiveGroupShape(GroupPosition.SINGLE),
@@ -3691,7 +3806,7 @@ private fun AboutAndLegalSheet(
       )
       ExpressiveSettingsRow(
         title = "Licences open source",
-        subtitle = "AndroidX, Compose, Tabler Icons, Google Fonts, Open-Meteo",
+        subtitle = "AndroidX, Compose, Tabler Icons, AnimateIcons / Lucide, Google Fonts, Open-Meteo",
         leadingIconRes = R.drawable.ic_tabler_license,
         position = GroupPosition.BOTTOM,
         onClick = { onOpenSection(StudioSection.LEGAL_LICENSES) },
@@ -3785,6 +3900,8 @@ private fun LegalDocumentSheet(
         "Copyright JetBrains s.r.o. et contributeurs — Distribué sous licence Apache License 2.0.",
       "Tabler Icons" to
         "Copyright Paweł Kuna / Tabler Icons — Distribué sous licence MIT.",
+      "AnimateIcons & Lucide" to
+        "Icônes météo animées Lucide issues de AnimateIcons (animateicons.in) — Distribué sous licence MIT.",
       "Google Fonts" to
         "Polices typographiques embarquées et téléchargeables — Distribuées sous licences SIL Open Font License 1.1 et Apache License 2.0.",
       "Open-Meteo Weather API" to

@@ -46,7 +46,7 @@
     <target android:name="cloud_back">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2600"
+                android:duration="1170"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"
@@ -58,7 +58,7 @@
     <target android:name="cloud_front">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2600"
+                android:duration="1170"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"

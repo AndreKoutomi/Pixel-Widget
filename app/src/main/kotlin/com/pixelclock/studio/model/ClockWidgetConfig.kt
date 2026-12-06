@@ -160,6 +160,7 @@ enum class ClockStyle(
   val defaultShowDate: Boolean,
   val isAnalog: Boolean = false,
   val defaultOrientation: ClockOrientation = ClockOrientation.VERTICAL,
+  val hasBuiltInWeather: Boolean = false,
 ) {
   PIXEL_NUMERAL(
     label = "Numéral",
@@ -192,6 +193,7 @@ enum class ClockStyle(
     defaultFont = ClockFont.PLUS_JAKARTA,
     defaultWeight = ClockWeight.BOLD,
     defaultShowDate = true,
+    hasBuiltInWeather = true,
   ),
   PIXEL_METRO(
     label = "Métro",
@@ -262,42 +264,6 @@ enum class ClockStyle(
     defaultShowDate = true,
     defaultOrientation = ClockOrientation.HORIZONTAL,
   ),
-  FROSTED_GLASS(
-    label = "Frosted Glass",
-    shortLabel = "Frosted",
-    subtitle = "Verre dépoli à reflet doux",
-    defaultFont = ClockFont.INTER,
-    defaultWeight = ClockWeight.BOLD,
-    defaultShowDate = true,
-    defaultOrientation = ClockOrientation.HORIZONTAL,
-  ),
-  TRANSLUCENT(
-    label = "Translucide",
-    shortLabel = "Translucide",
-    subtitle = "Chiffres cristallins transparents",
-    defaultFont = ClockFont.OUTFIT,
-    defaultWeight = ClockWeight.BLACK,
-    defaultShowDate = true,
-    defaultOrientation = ClockOrientation.HORIZONTAL,
-  ),
-  GLASSMORPHISM(
-    label = "Glassmorphism",
-    shortLabel = "Glass",
-    subtitle = "Carte en verre et bordure lumineuse",
-    defaultFont = ClockFont.DM_SANS,
-    defaultWeight = ClockWeight.BOLD,
-    defaultShowDate = true,
-    defaultOrientation = ClockOrientation.HORIZONTAL,
-  ),
-  LIQUID_GLASS(
-    label = "Liquid Glass",
-    shortLabel = "Liquid",
-    subtitle = "Capsule réfractive à reflets",
-    defaultFont = ClockFont.OUTFIT,
-    defaultWeight = ClockWeight.BOLD,
-    defaultShowDate = true,
-    defaultOrientation = ClockOrientation.HORIZONTAL,
-  ),
   HYPER_OS(
     label = "HyperOS",
     shortLabel = "HyperOS",
@@ -307,6 +273,76 @@ enum class ClockStyle(
     defaultShowDate = true,
     defaultOrientation = ClockOrientation.VERTICAL,
   ),
+  DUO_WEATHER(
+    label = "Duo Météo",
+    shortLabel = "Duo Météo",
+    subtitle = "Heures empilées & météo latérale",
+    defaultFont = ClockFont.OUTFIT,
+    defaultWeight = ClockWeight.BLACK,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
+  METEO_SIDE_CAPSULE(
+    label = "Météo Latérale",
+    shortLabel = "Latérale",
+    subtitle = "Horloge large & météo sur le côté",
+    defaultFont = ClockFont.PLUS_JAKARTA,
+    defaultWeight = ClockWeight.BOLD,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
+  ATMOS_SPLIT(
+    label = "Atmos Split",
+    shortLabel = "Atmos",
+    subtitle = "Cadran adaptatif et météo latérale",
+    defaultFont = ClockFont.SPACE_GROTESK,
+    defaultWeight = ClockWeight.BOLD,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
+  LUCIDE_HORIZON(
+    label = "Lucide Horizon",
+    shortLabel = "Horizon",
+    subtitle = "Grande icône Lucide animée & heure en ligne",
+    defaultFont = ClockFont.OUTFIT,
+    defaultWeight = ClockWeight.BOLD,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
+  LUCIDE_STACK(
+    label = "Lucide Duo",
+    shortLabel = "Lucide Duo",
+    subtitle = "Heures empilées & grande icône Lucide animée",
+    defaultFont = ClockFont.PLUS_JAKARTA,
+    defaultWeight = ClockWeight.BLACK,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
+  LUCIDE_EDITORIAL(
+    label = "Lucide Éditorial",
+    shortLabel = "Éditorial",
+    subtitle = "Typo fine, icône Lucide animée & température",
+    defaultFont = ClockFont.SPACE_GROTESK,
+    defaultWeight = ClockWeight.REGULAR,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
+  LUCIDE_HERO(
+    label = "Lucide Météo+",
+    shortLabel = "Météo+",
+    subtitle = "Icône Lucide géante animée & horloge latérale",
+    defaultFont = ClockFont.INTER,
+    defaultWeight = ClockWeight.BOLD,
+    defaultShowDate = true,
+    defaultOrientation = ClockOrientation.HORIZONTAL,
+    hasBuiltInWeather = true,
+  ),
 }
 
 @Serializable
@@ -314,7 +350,25 @@ enum class ClockWeight(val label: String, val wghtAxis: Int) {
   LIGHT("Fine", 300),
   REGULAR("Normale", 500),
   BOLD("Grasse", 700),
-  BLACK("Extra-grasse", 900),
+  BLACK("Extra-grasse", 900);
+
+  companion object {
+    fun fromAxis(axis: Int): ClockWeight = when {
+      axis < 400 -> LIGHT
+      axis < 600 -> REGULAR
+      axis < 800 -> BOLD
+      else -> BLACK
+    }
+
+    fun labelForAxis(axis: Int): String = when {
+      axis < 250 -> "Ultra-fine"
+      axis < 400 -> "Fine"
+      axis < 550 -> "Normale"
+      axis < 650 -> "Moyenne"
+      axis < 780 -> "Grasse"
+      else -> "Extra-grasse"
+    }
+  }
 }
 
 @Serializable
@@ -347,6 +401,8 @@ data class ClockWidgetConfig(
   val palette: ClockPalette = ClockPalette.DYNAMIC_PIXEL,
   val monetGroup: MonetColorGroup = MonetColorGroup.TONAL_SPOT,
   val weight: ClockWeight = ClockWeight.BLACK,
+  val fontWeightAxis: Int? = null,
+  val dateFontWeightAxis: Int? = null,
   val use24Hour: Boolean = true,
   val showDate: Boolean = false,
   val showSeconds: Boolean = false,
@@ -370,9 +426,13 @@ data class ClockWidgetConfig(
   val showWeather: Boolean = false,
   val weatherUnit: WeatherUnit = WeatherUnit.CELSIUS,
   val showWeatherCity: Boolean = false,
+  val weatherIconShadow: Boolean = false,
+  val highContrastLightBackdrop: Boolean = false,
 ) {
   val effectiveDateFont: ClockFont get() = dateFont ?: font
-  val hasEffectiveWeather: Boolean get() = showWeather || style == ClockStyle.PIXEL_WEATHER
+  val effectiveWeightAxis: Int get() = (fontWeightAxis ?: weight.wghtAxis).coerceIn(100, 900)
+  val effectiveDateWeightAxis: Int get() = (dateFontWeightAxis ?: 500).coerceIn(100, 900)
+  val hasEffectiveWeather: Boolean get() = showWeather || style.hasBuiltInWeather
 
   fun sanitized(): ClockWidgetConfig {
     fun safeFloat(value: Float, min: Float, max: Float, fallback: Float): Float {
@@ -388,6 +448,8 @@ data class ClockWidgetConfig(
       clockOpacity = safeFloat(clockOpacity, 0.15f, 1.0f, 1.0f),
       backgroundOpacity = safeFloat(backgroundOpacity, 0.0f, 1.0f, 0.25f),
       shadowIntensity = safeFloat(shadowIntensity, 0.1f, 1.0f, 0.55f),
+      fontWeightAxis = fontWeightAxis?.coerceIn(100, 900),
+      dateFontWeightAxis = dateFontWeightAxis?.coerceIn(100, 900),
       cityLabel = cityLabel.take(40),
     )
   }
@@ -408,7 +470,7 @@ object DefaultClockPresets {
       dropShadow = true,
       sizeScale = 1.0f,
       cityLabel = "21°",
-      showWeather = style == ClockStyle.PIXEL_WEATHER,
+      showWeather = style.hasBuiltInWeather,
     )
   }
 }
@@ -482,8 +544,6 @@ object CuratedClockPresets {
         showDate = true,
         showWeather = true,
         showWeatherCity = true,
-        backgroundStyle = ClockBackgroundStyle.FROSTED_PILL,
-        backgroundOpacity = 0.35f,
       ),
     ),
     CuratedPresetEntry(
@@ -539,8 +599,6 @@ object CuratedClockPresets {
         sizeScale = 1.15f,
         showDate = true,
         showWeather = true,
-        backgroundStyle = ClockBackgroundStyle.ROUNDED_CARD,
-        backgroundOpacity = 0.55f,
       ),
     ),
     CuratedPresetEntry(

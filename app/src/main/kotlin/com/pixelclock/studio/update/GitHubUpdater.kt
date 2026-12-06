@@ -47,6 +47,34 @@ object GitHubUpdater {
     "release-assets.githubusercontent.com",
   )
 
+  fun formatBriefReleaseNotes(rawBody: String, maxLines: Int = 4): String {
+    if (rawBody.isBlank()) return ""
+    val commitPrefixRegex = Regex("^(?:feat|fix|refactor|perf|style|docs|chore|security|build|ci)(?:\\([^)]*\\))?:\\s*", RegexOption.IGNORE_CASE)
+    val prSuffixRegex = Regex("\\s*(?:by @\\S+|in https?://\\S+|\\(#\\d+\\))+\\s*$")
+    val cleaned = rawBody
+      .lineSequence()
+      .map { it.trim() }
+      .filter { line ->
+        line.isNotEmpty() &&
+          !line.startsWith("#") &&
+          !line.startsWith("**Full Changelog**", ignoreCase = true) &&
+          !line.startsWith("Full Changelog", ignoreCase = true) &&
+          !line.startsWith("http://") &&
+          !line.startsWith("https://")
+      }
+      .map { line ->
+        val noBullet = line.removePrefix("* ").removePrefix("- ").removePrefix("• ").trim()
+        val noPrefix = commitPrefixRegex.replaceFirst(noBullet, "")
+        val noPr = prSuffixRegex.replace(noPrefix, "").trim()
+        val summary = if (noPr.length > 110) noPr.take(107).trimEnd() + "…" else noPr
+        "• $summary"
+      }
+      .filter { it.length > 2 }
+      .take(maxLines)
+      .toList()
+    return cleaned.joinToString("\n")
+  }
+
   fun isAllowedGitHubUrl(rawUrl: String): Boolean {
     val parsed = runCatching { URL(rawUrl) }.getOrNull() ?: return false
     if (!parsed.protocol.equals("https", ignoreCase = true)) return false
@@ -80,7 +108,7 @@ object GitHubUpdater {
         val tag = json.optString("tag_name").trim()
         val remoteVersion = normalizeVersion(tag)
         val releaseTitle = json.optString("name").ifBlank { tag }
-        val releaseNotes = json.optString("body").trim()
+        val releaseNotes = formatBriefReleaseNotes(json.optString("body"))
         val rawHtmlUrl = json.optString("html_url").ifBlank { "$REPO_URL/releases" }
         val htmlUrl = if (isAllowedGitHubUrl(rawHtmlUrl)) rawHtmlUrl else "$REPO_URL/releases"
 

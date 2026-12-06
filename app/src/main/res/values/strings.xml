@@ -5,6 +5,7 @@
     <!-- Navigation & Hub -->
     <string name="hub_home_screen">Écran d\'accueil</string>
     <string name="hub_apply">Appliquer</string>
+    <string name="hub_apply_success">Appliqué</string>
     <string name="hub_applied">Appliqué sur l\'écran</string>
     <string name="hub_save_changes">Enregistrer les modifications</string>
     <string name="hub_add_to_screen">Ajouter à l\'écran</string>
@@ -21,6 +22,10 @@
     <string name="menu_options_title">Options et système</string>
     <string name="menu_updates_title">Mises à jour</string>
     <string name="menu_about_title">À propos et mentions légales</string>
+
+    <!-- Language -->
+    <string name="lang_section_title">Langue de l\'application</string>
+    <string name="lang_section_subtitle">Change la langue de l\'interface, des dates et de la météo sur le widget</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Bienvenue dans Pixel Widget</string>

@@ -51,7 +51,7 @@
     <target android:name="fog_cloud">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2600"
+                android:duration="1170"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"
@@ -63,7 +63,7 @@
     <target android:name="fog_1">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2200"
+                android:duration="990"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"
@@ -75,8 +75,8 @@
     <target android:name="fog_2">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2200"
-                android:startOffset="500"
+                android:duration="990"
+                android:startOffset="225"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"
@@ -88,8 +88,8 @@
     <target android:name="fog_3">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2200"
-                android:startOffset="900"
+                android:duration="990"
+                android:startOffset="405"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"

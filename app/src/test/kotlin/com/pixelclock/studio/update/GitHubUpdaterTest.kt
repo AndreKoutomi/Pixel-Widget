@@ -37,4 +37,23 @@ class GitHubUpdaterTest {
     assertFalse(GitHubUpdater.isAllowedGitHubUrl("https://evil-github.com/malware.apk"))
     assertFalse(GitHubUpdater.isAllowedGitHubUrl("file:///sdcard/evil.apk"))
   }
+
+  @Test
+  fun formatBriefReleaseNotes_stripsTechnicalNoiseAndLimitsLines() {
+    val raw = """
+      ## What's Changed
+      * feat(optical-glass): add 2D SDF OpticalGlassGlyphEngine by @AndreKoutomi in https://github.com/org/repo/pull/1
+      * fix: smooth return transition (#2)
+      * refactor(styles): clean background cards
+      * chore: bump deps
+      * docs: update readme
+      **Full Changelog**: https://github.com/org/repo/compare/v1.0...v1.1
+    """.trimIndent()
+    val formatted = GitHubUpdater.formatBriefReleaseNotes(raw, maxLines = 3)
+    val lines = formatted.lines()
+    assertEquals(3, lines.size)
+    assertTrue(lines[0].startsWith("• add 2D SDF OpticalGlassGlyphEngine"))
+    assertEquals("• smooth return transition", lines[1])
+    assertEquals("• clean background cards", lines[2])
+  }
 }

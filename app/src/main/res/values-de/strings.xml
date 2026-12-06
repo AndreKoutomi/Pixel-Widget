@@ -1,0 +1,50 @@
+<resources>
+    <string name="app_name">Pixel Widget</string>
+    <string name="widget_description">Anpassbare Material-Expressive-Uhr- und Wetter-Widgets für den Startbildschirm</string>
+
+    <!-- Navigation & Hub -->
+    <string name="hub_home_screen">Startbildschirm</string>
+    <string name="hub_apply">Anwenden</string>
+    <string name="hub_apply_success">Übernommen</string>
+    <string name="hub_applied">Auf Startbildschirm aktiv</string>
+    <string name="hub_save_changes">Änderungen speichern</string>
+    <string name="hub_add_to_screen">Zum Startbildschirm</string>
+    <string name="hub_saving">Speichern…</string>
+
+    <!-- Menu Rows -->
+    <string name="menu_presets_title">Fertige Vorlagen</string>
+    <string name="menu_presets_subtitle">8 vollständige Designs mit 1 Tipp</string>
+    <string name="menu_style_title">Uhrenstil</string>
+    <string name="menu_fonts_title">Schriftart &amp; Stärke</string>
+    <string name="menu_colors_title">Monet-Farben</string>
+    <string name="menu_layout_title">Layout &amp; Größe</string>
+    <string name="menu_weather_title">Live-Wetter</string>
+    <string name="menu_options_title">Optionen &amp; System</string>
+    <string name="menu_updates_title">Updates</string>
+    <string name="menu_about_title">Über &amp; Rechtliches</string>
+
+    <!-- Language -->
+    <string name="lang_section_title">App-Sprache</string>
+    <string name="lang_section_subtitle">Ändert die Sprache der App, der Daten und der Wettertexte auf dem Widget</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Willkommen bei Pixel Widget</string>
+    <string name="onboarding_subtitle">Richte dein Material-Expressive-Widget in 2 schnellen Schritten ein.</string>
+    <string name="onboarding_step1_title">1. Erstes Widget platzieren</string>
+    <string name="onboarding_step1_desc">Füge Pixel Widget mit einem Tipp direkt deinem Startbildschirm hinzu.</string>
+    <string name="onboarding_step1_action">Widget platzieren</string>
+    <string name="onboarding_step2_title">2. Genaue Uhrzeit-Aktualisierung</string>
+    <string name="onboarding_step2_desc">Erlaube exakte Alarme und unbegrenzte Akkunutzung, damit die Uhr immer pünktlich bleibt.</string>
+    <string name="onboarding_alarm_ok">Exakte Alarme erlaubt</string>
+    <string name="onboarding_alarm_fix">Alarme erlauben</string>
+    <string name="onboarding_battery_ok">Akku ohne Einschränkung</string>
+    <string name="onboarding_battery_fix">Einschränkung aufheben</string>
+    <string name="onboarding_done">Loslegen</string>
+    <string name="onboarding_skip">Überspringen</string>
+
+    <!-- Export / Import JSON -->
+    <string name="backup_title">Sicherung &amp; Teilen (JSON)</string>
+    <string name="backup_desc">Exportiere deine aktuelle Konfiguration als .json-Datei oder importiere ein Design.</string>
+    <string name="backup_export">Exportieren (.json)</string>
+    <string name="backup_import">Importieren (.json)</string>
+</resources>

@@ -38,30 +38,30 @@
     </aapt:attr>
     <target android:name="cloud">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="2400" android:interpolator="@android:interpolator/accelerate_decelerate" android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse" android:valueFrom="-1.0" android:valueTo="1.0" />
+            <objectAnimator android:duration="1080" android:interpolator="@android:interpolator/accelerate_decelerate" android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse" android:valueFrom="-1.0" android:valueTo="1.0" />
         </aapt:attr>
     </target>
     <target android:name="flake_1">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="1600" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
-                <objectAnimator android:duration="1600" android:interpolator="@android:interpolator/linear" android:propertyName="rotation" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="60" />
+                <objectAnimator android:duration="720" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
+                <objectAnimator android:duration="720" android:interpolator="@android:interpolator/linear" android:propertyName="rotation" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="60" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="flake_2">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="1600" android:startOffset="530" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-3" android:valueTo="8" />
-                <objectAnimator android:duration="1600" android:startOffset="530" android:interpolator="@android:interpolator/linear" android:propertyName="rotation" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="60" />
+                <objectAnimator android:duration="720" android:startOffset="238" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-3" android:valueTo="8" />
+                <objectAnimator android:duration="720" android:startOffset="238" android:interpolator="@android:interpolator/linear" android:propertyName="rotation" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="60" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="flake_3">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="1600" android:startOffset="1060" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
-                <objectAnimator android:duration="1600" android:startOffset="1060" android:interpolator="@android:interpolator/linear" android:propertyName="rotation" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="60" />
+                <objectAnimator android:duration="720" android:startOffset="477" android:interpolator="@android:interpolator/linear" android:propertyName="translateY" android:repeatCount="infinite" android:valueFrom="-2" android:valueTo="9" />
+                <objectAnimator android:duration="720" android:startOffset="477" android:interpolator="@android:interpolator/linear" android:propertyName="rotation" android:repeatCount="infinite" android:valueFrom="0" android:valueTo="60" />
             </set>
         </aapt:attr>
     </target>

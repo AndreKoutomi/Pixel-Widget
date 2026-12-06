@@ -4,10 +4,13 @@ import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.pixelclock.studio.data.ClockConfigRepository
+import com.pixelclock.studio.model.AppLanguage
+import com.pixelclock.studio.model.AppLocaleHelper
 import com.pixelclock.studio.model.ClockAlignment
 import com.pixelclock.studio.model.ClockBackgroundStyle
 import com.pixelclock.studio.model.ClockColonStyle
@@ -53,7 +56,7 @@ enum class StudioSection(val title: String) {
   PRESETS("Préréglages"),
   STYLE("Style d'horloge"),
   FONT("Police et graisse"),
-  COLOR("Couleurs et fond"),
+  COLOR("Couleurs Monet"),
   LAYOUT("Disposition et taille"),
   WEATHER("Météo en direct"),
   OPTIONS("Options et système"),
@@ -87,12 +90,14 @@ data class ClockStudioUiState(
   val isWeatherLoading: Boolean = false,
   val isSearchingCities: Boolean = false,
   val isSaving: Boolean = false,
+  val applySuccessTick: Long = 0L,
   val availableUpdate: GitHubReleaseInfo? = null,
   val isCheckingUpdate: Boolean = false,
   val isDownloadingUpdate: Boolean = false,
   val downloadProgress: Float = 0f,
   val updateStatusText: String? = null,
   val showOnboarding: Boolean = false,
+  val appLanguage: AppLanguage = AppLanguage.SYSTEM,
   val statusMessage: String? = null,
 ) {
   val hasUnsavedChanges: Boolean get() = currentConfig != savedConfig
@@ -110,6 +115,7 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
   private var citySearchJob: Job? = null
 
   init {
+    _uiState.update { it.copy(appLanguage = AppLocaleHelper.getSavedLanguage(application.applicationContext)) }
     loadInitialSavedConfig()
     loadAndRefreshWeather()
     checkForAppUpdate(silent = true)
@@ -129,9 +135,7 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
   }
 
   fun applyCuratedPreset(preset: ClockWidgetConfig) {
-    mutateAndSyncLive(
-      statusMessageOnPlaced = "Préréglage « ${preset.name} » appliqué",
-    ) { current ->
+    mutateAndSyncLive { current ->
       preset.copy(
         id = current.id,
         weatherUnit = current.weatherUnit,
@@ -294,7 +298,12 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
         WallpaperAdaptiveColorEngine.analyzeWidgetZone(context)
       }
       val monet = WallpaperAdaptiveColorEngine.readSystemMonetPalette(context)
-      val swatches = WallpaperAdaptiveColorEngine.buildAdaptiveMonetGroups(context, analysis, monet)
+      val swatches = WallpaperAdaptiveColorEngine.buildAdaptiveMonetGroups(
+        context = context,
+        analysis = analysis,
+        monet = monet,
+        highContrastLightBackdrop = _uiState.value.currentConfig.highContrastLightBackdrop,
+      )
       MonetSnapshot(analysis, monet, swatches, wDp, hDp)
     }
 
@@ -516,9 +525,11 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
         style = style,
         font = style.defaultFont,
         weight = style.defaultWeight,
+        fontWeightAxis = style.defaultWeight.wghtAxis,
         showDate = style.defaultShowDate,
         orientation = style.defaultOrientation,
-        showWeather = if (style == ClockStyle.PIXEL_WEATHER) true else cfg.showWeather,
+        showWeather = if (style.hasBuiltInWeather) true else cfg.showWeather,
+        backgroundStyle = if (style.hasBuiltInWeather) ClockBackgroundStyle.NONE else cfg.backgroundStyle,
       )
     }
   }
@@ -532,7 +543,7 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
   }
 
   fun selectMonetGroup(group: MonetColorGroup) {
-    mutateAndSyncLive(statusMessageOnPlaced = "Couleur « ${group.label} » appliquée au widget") {
+    mutateAndSyncLive {
       it.copy(monetGroup = group, palette = ClockPalette.DYNAMIC_PIXEL)
     }
   }
@@ -544,6 +555,25 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
   fun updateClockOpacity(opacity: Float) {
     mutateAndSyncLive(debounceMs = 90L) {
       it.copy(clockOpacity = opacity.coerceIn(0.35f, 1.0f))
+    }
+  }
+
+  fun updateHighContrastLightBackdrop(enabled: Boolean) {
+    val context = getApplication<Application>().applicationContext
+    mutateAndSyncLive {
+      it.copy(highContrastLightBackdrop = enabled)
+    }
+    val state = _uiState.value
+    val analysis = state.wallpaperAnalysis
+    val monet = state.systemMonet
+    if (analysis != null && monet != null) {
+      val updatedSwatches = WallpaperAdaptiveColorEngine.buildAdaptiveMonetGroups(
+        context = context,
+        analysis = analysis,
+        monet = monet,
+        highContrastLightBackdrop = enabled,
+      )
+      _uiState.update { it.copy(monetSwatches = updatedSwatches) }
     }
   }
 
@@ -585,8 +615,34 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
     mutateAndSyncLive { it.copy(tapAction = tapAction) }
   }
 
+  fun updateAppLanguage(language: AppLanguage) {
+    val context = getApplication<Application>().applicationContext
+    AppLocaleHelper.setAppLanguage(context, language)
+    _uiState.update { it.copy(appLanguage = language) }
+    viewModelScope.launch {
+      PixelClockWidget.refreshAllWidgets(context)
+    }
+  }
+
   fun updateWeight(weight: ClockWeight) {
-    mutateAndSyncLive { it.copy(weight = weight) }
+    mutateAndSyncLive { it.copy(weight = weight, fontWeightAxis = weight.wghtAxis) }
+  }
+
+  fun updateFontWeightAxis(axis: Int) {
+    val clamped = axis.coerceIn(100, 900)
+    mutateAndSyncLive(debounceMs = 60L) {
+      it.copy(
+        fontWeightAxis = clamped,
+        weight = ClockWeight.fromAxis(clamped),
+      )
+    }
+  }
+
+  fun updateDateFontWeightAxis(axis: Int) {
+    val clamped = axis.coerceIn(100, 900)
+    mutateAndSyncLive(debounceMs = 60L) {
+      it.copy(dateFontWeightAxis = clamped)
+    }
   }
 
   fun updateUse24Hour(use24Hour: Boolean) {
@@ -642,6 +698,10 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
 
   fun updateWeatherUnit(unit: WeatherUnit) {
     mutateAndSyncLive { it.copy(weatherUnit = unit) }
+  }
+
+  fun updateWeatherIconShadow(enabled: Boolean) {
+    mutateAndSyncLive { it.copy(weatherIconShadow = enabled) }
   }
 
   fun updateShowWeatherCity(showCity: Boolean) {
@@ -814,20 +874,12 @@ class ClockStudioViewModel(application: Application) : AndroidViewModel(applicat
             }
             PixelClockTickScheduler.scheduleNextMinuteTick(context)
           }
-          val msg = if (targetId != null && existingIds.size > 1) {
-            val idx = existingIds.indexOf(targetId) + 1
-            "Modifications enregistrées (Widget $idx)"
-          } else if (existingIds.size == 1) {
-            "Modifications enregistrées sur le widget"
-          } else {
-            "Modifications enregistrées (${existingIds.size} widgets)"
-          }
           _uiState.update {
             it.copy(
               savedConfig = config,
               activeWidgetIds = existingIds.toList(),
               isSaving = false,
-              statusMessage = msg,
+              applySuccessTick = it.applySuccessTick + 1L,
             )
           }
         }

@@ -48,7 +48,7 @@
     <target android:name="sun_part">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="4000"
+                android:duration="1800"
                 android:interpolator="@android:interpolator/linear"
                 android:propertyName="rotation"
                 android:repeatCount="infinite"
@@ -59,7 +59,7 @@
     <target android:name="cloud_front">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2200"
+                android:duration="990"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="translateX"
                 android:repeatCount="infinite"

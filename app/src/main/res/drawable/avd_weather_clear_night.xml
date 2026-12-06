@@ -49,7 +49,7 @@
     <target android:name="moon_group">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="2400"
+                android:duration="1080"
                 android:interpolator="@android:interpolator/accelerate_decelerate"
                 android:propertyName="rotation"
                 android:repeatCount="infinite"
@@ -62,7 +62,7 @@
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator
-                    android:duration="1600"
+                    android:duration="720"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleX"
                     android:repeatCount="infinite"
@@ -70,7 +70,7 @@
                     android:valueFrom="0.65"
                     android:valueTo="1.15" />
                 <objectAnimator
-                    android:duration="1600"
+                    android:duration="720"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleY"
                     android:repeatCount="infinite"
@@ -84,8 +84,8 @@
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator
-                    android:duration="1600"
-                    android:startOffset="700"
+                    android:duration="720"
+                    android:startOffset="315"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleX"
                     android:repeatCount="infinite"
@@ -93,8 +93,8 @@
                     android:valueFrom="0.65"
                     android:valueTo="1.15" />
                 <objectAnimator
-                    android:duration="1600"
-                    android:startOffset="700"
+                    android:duration="720"
+                    android:startOffset="315"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleY"
                     android:repeatCount="infinite"

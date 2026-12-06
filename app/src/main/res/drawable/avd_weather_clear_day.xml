@@ -52,14 +52,14 @@
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator
-                    android:duration="4000"
+                    android:duration="1800"
                     android:interpolator="@android:interpolator/linear"
                     android:propertyName="rotation"
                     android:repeatCount="infinite"
                     android:valueFrom="0"
                     android:valueTo="36" />
                 <objectAnimator
-                    android:duration="1800"
+                    android:duration="810"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleX"
                     android:repeatCount="infinite"
@@ -67,7 +67,7 @@
                     android:valueFrom="0.97"
                     android:valueTo="1.03" />
                 <objectAnimator
-                    android:duration="1800"
+                    android:duration="810"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleY"
                     android:repeatCount="infinite"
@@ -81,7 +81,7 @@
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator
-                    android:duration="1800"
+                    android:duration="810"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleX"
                     android:repeatCount="infinite"
@@ -89,7 +89,7 @@
                     android:valueFrom="0.96"
                     android:valueTo="1.04" />
                 <objectAnimator
-                    android:duration="1800"
+                    android:duration="810"
                     android:interpolator="@android:interpolator/accelerate_decelerate"
                     android:propertyName="scaleY"
                     android:repeatCount="infinite"

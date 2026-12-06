@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -22,12 +23,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pixelclock.studio.model.ClockWidgetConfig
 import com.pixelclock.studio.ui.theme.WallpaperZoneAnalysis
+import com.pixelclock.studio.weather.LucideWeatherAnimatedIcon
 import com.pixelclock.studio.weather.PixelWeatherAnimatedIcon
 import com.pixelclock.studio.weather.WeatherSnapshot
+import com.pixelclock.studio.widget.ClockRenderResult
 import com.pixelclock.studio.widget.PixelClockCanvasRenderer
+import com.pixelclock.studio.widget.WeatherIconPack
 import java.time.ZonedDateTime
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable
 fun rememberCurrentDateTime(): ZonedDateTime {
@@ -76,7 +82,7 @@ fun ClockWidgetPreview(
     now.toEpochSecond() / 60L
   }
 
-  val renderResult = remember(config, darkTheme, pxW, pxH, tickKey, wallpaperAnalysis, weather, animateWeather) {
+  val initialResult = remember {
     PixelClockCanvasRenderer.renderClock(
       context = context,
       config = config,
@@ -89,6 +95,28 @@ fun ClockWidgetPreview(
       weather = weather,
       drawWeatherIconStatic = !animateWeather,
     )
+  }
+
+  val renderResult by produceState(
+    initialValue = initialResult,
+    key1 = config,
+    key2 = Triple(darkTheme, pxW, pxH),
+    key3 = Triple(tickKey, wallpaperAnalysis, Pair(weather, animateWeather)),
+  ) {
+    value = withContext(Dispatchers.Default) {
+      PixelClockCanvasRenderer.renderClock(
+        context = context,
+        config = config,
+        widthPx = pxW,
+        heightPx = pxH,
+        darkTheme = darkTheme,
+        now = now,
+        drawAnalogHands = true,
+        wallpaperAnalysis = wallpaperAnalysis,
+        weather = weather,
+        drawWeatherIconStatic = !animateWeather,
+      )
+    }
   }
   val imageBitmap = remember(renderResult) { renderResult.bitmap.asImageBitmap() }
 
@@ -115,12 +143,23 @@ fun ClockWidgetPreview(
       val topDp = (offsetYdp + (slot.centerY - slot.size / 2f) * fitScale).dp
 
       Box(modifier = Modifier.fillMaxSize()) {
-        PixelWeatherAnimatedIcon(
-          condition = slot.condition,
-          size = iconSizeDp,
-          animated = true,
-          modifier = Modifier.offset(x = leftDp, y = topDp),
-        )
+        when (slot.iconPack) {
+          WeatherIconPack.PIXEL -> PixelWeatherAnimatedIcon(
+            condition = slot.condition,
+            size = iconSizeDp,
+            animated = true,
+            withShadow = slot.withShadow,
+            modifier = Modifier.offset(x = leftDp, y = topDp),
+          )
+          WeatherIconPack.LUCIDE -> LucideWeatherAnimatedIcon(
+            condition = slot.condition,
+            tintArgb = slot.tintArgb ?: android.graphics.Color.WHITE,
+            size = iconSizeDp,
+            animated = true,
+            withShadow = slot.withShadow,
+            modifier = Modifier.offset(x = leftDp, y = topDp),
+          )
+        }
       }
     }
   }

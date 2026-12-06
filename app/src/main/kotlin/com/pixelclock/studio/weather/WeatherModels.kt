@@ -1,5 +1,6 @@
 package com.pixelclock.studio.weather
 
+import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
 
@@ -22,6 +23,49 @@ enum class WeatherCondition(val label: String) {
   HEAVY_RAIN("Forte pluie"),
   SNOW("Neige"),
   THUNDERSTORM("Orage");
+
+  fun localizedLabel(locale: Locale): String = when (locale.language.lowercase()) {
+    "en" -> when (this) {
+      CLEAR_DAY -> "Sunny"
+      CLEAR_NIGHT -> "Clear night"
+      PARTLY_CLOUDY_DAY -> "Partly cloudy"
+      PARTLY_CLOUDY_NIGHT -> "Partly cloudy"
+      CLOUDY -> "Cloudy"
+      FOG -> "Foggy"
+      DRIZZLE -> "Drizzle"
+      RAIN -> "Rain"
+      HEAVY_RAIN -> "Heavy rain"
+      SNOW -> "Snow"
+      THUNDERSTORM -> "Thunderstorm"
+    }
+    "es" -> when (this) {
+      CLEAR_DAY -> "Soleado"
+      CLEAR_NIGHT -> "Noche despejada"
+      PARTLY_CLOUDY_DAY -> "Parcialmente nublado"
+      PARTLY_CLOUDY_NIGHT -> "Noche velada"
+      CLOUDY -> "Nublado"
+      FOG -> "Niebla"
+      DRIZZLE -> "Llovizna"
+      RAIN -> "Lluvia"
+      HEAVY_RAIN -> "Lluvia fuerte"
+      SNOW -> "Nieve"
+      THUNDERSTORM -> "Tormenta"
+    }
+    "de" -> when (this) {
+      CLEAR_DAY -> "Sonnig"
+      CLEAR_NIGHT -> "Klare Nacht"
+      PARTLY_CLOUDY_DAY -> "Heiter"
+      PARTLY_CLOUDY_NIGHT -> "Leicht bewölkt"
+      CLOUDY -> "Bewölkt"
+      FOG -> "Nebel"
+      DRIZZLE -> "Nieselregen"
+      RAIN -> "Regen"
+      HEAVY_RAIN -> "Starkregen"
+      SNOW -> "Schnee"
+      THUNDERSTORM -> "Gewitter"
+    }
+    else -> label
+  }
 
   companion object {
     fun fromWmoCode(code: Int, isDay: Boolean): WeatherCondition = when (code) {

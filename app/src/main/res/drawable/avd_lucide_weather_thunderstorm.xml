@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="cloud_group" android:pivotX="12" android:pivotY="10">
+                <path android:pathData="M6,16.326 A7,7 0 1,1 15.71,8 h1.79 a4.5,4.5 0 0,1 0.5,8.973" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+            </group>
+            <path android:name="bolt_path" android:pathData="M13,12 l-3,5 h4 l-3,5" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+        </vector>
+    </aapt:attr>
+    <target android:name="cloud_group">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5800" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="1" />
+                        <keyframe android:fraction="0.0386" android:value="1" />
+                        <keyframe android:fraction="0.0717" android:value="1.05" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1048" android:value="0.98" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1379" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5800" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="1" />
+                        <keyframe android:fraction="0.0386" android:value="1" />
+                        <keyframe android:fraction="0.0717" android:value="1.05" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1048" android:value="0.98" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1379" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bolt_path">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5800" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="trimPathEnd" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0166" android:value="0" />
+                        <keyframe android:fraction="0.0662" android:value="1" android:interpolator="@android:interpolator/decelerate_quad" />
+                        <keyframe android:fraction="0.1379" android:value="1" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5800" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0166" android:value="0" />
+                        <keyframe android:fraction="0.0662" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0993" android:value="0.3" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1379" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="1" android:value="1" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

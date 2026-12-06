@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="cloud_group">
+                <path android:pathData="M4,14.899 A7,7 0 1,1 15.71,8 h1.79 a4.5,4.5 0 0,1 2.5,8.242" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+            </group>
+            <group android:name="flake_0">
+                <path android:pathData="M8,15 L8.01,15" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.1" />
+            </group>
+            <group android:name="flake_1">
+                <path android:pathData="M12,17 L12.01,17" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.1" />
+            </group>
+            <group android:name="flake_2">
+                <path android:pathData="M8,19 L8.01,19 M16,15 L16.01,15" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.1" />
+            </group>
+            <group android:name="flake_3">
+                <path android:pathData="M12,21 L12.01,21" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.1" />
+            </group>
+            <group android:name="flake_4">
+                <path android:pathData="M16,19 L16.01,19" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeWidth="2.1" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="cloud_group">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.0457" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.0913" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.1304" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="flake_0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0339" android:value="0.8" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0678" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0978" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0339" android:value="1.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0678" android:value="-0.4" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0978" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="flake_1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0078" android:value="0" />
+                        <keyframe android:fraction="0.0417" android:value="0.8" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0757" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1057" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0078" android:value="0" />
+                        <keyframe android:fraction="0.0417" android:value="1.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0757" android:value="-0.4" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1057" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="flake_2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0157" android:value="0" />
+                        <keyframe android:fraction="0.0496" android:value="0.8" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0835" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1135" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0157" android:value="0" />
+                        <keyframe android:fraction="0.0496" android:value="1.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0835" android:value="-0.4" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1135" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="flake_3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0235" android:value="0" />
+                        <keyframe android:fraction="0.0574" android:value="0.8" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0913" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1213" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0235" android:value="0" />
+                        <keyframe android:fraction="0.0574" android:value="1.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0913" android:value="-0.4" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1213" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="flake_4">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0313" android:value="0" />
+                        <keyframe android:fraction="0.0652" android:value="0.8" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0991" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1291" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                    <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.0313" android:value="0" />
+                        <keyframe android:fraction="0.0652" android:value="1.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.0991" android:value="-0.4" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1291" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                        <keyframe android:fraction="0.1304" android:value="0" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

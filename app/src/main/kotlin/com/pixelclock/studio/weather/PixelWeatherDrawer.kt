@@ -9,21 +9,20 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withRotation
@@ -55,7 +54,7 @@ object PixelWeatherDrawer {
     cy: Float,
     size: Float,
     phase: Float,
-    withShadow: Boolean = true,
+    withShadow: Boolean = false,
   ) {
     val p = ((phase % 1f) + 1f) % 1f
     when (condition) {
@@ -674,22 +673,24 @@ fun PixelWeatherAnimatedIcon(
   modifier: Modifier = Modifier,
   size: Dp = 36.dp,
   animated: Boolean = true,
+  withShadow: Boolean = false,
 ) {
-  val phase = if (animated) {
-    val transition = rememberInfiniteTransition(label = "pixelWeatherIcon")
-    val anim by transition.animateFloat(
-      initialValue = 0f,
-      targetValue = 1f,
-      animationSpec = infiniteRepeatable(
-        animation = tween(durationMillis = 3600, easing = LinearEasing),
-        repeatMode = RepeatMode.Restart,
-      ),
-      label = "weatherPhase",
-    )
-    anim
-  } else {
-    0.18f
+  val anim = remember { Animatable(if (animated) 0f else 0.18f) }
+  LaunchedEffect(animated) {
+    if (!animated) {
+      anim.snapTo(0.18f)
+      return@LaunchedEffect
+    }
+    while (true) {
+      anim.snapTo(0f)
+      anim.animateTo(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 1200, easing = LinearEasing),
+      )
+      delay(5000L)
+    }
   }
+  val phase = anim.value
 
   ComposeCanvas(modifier = modifier.size(size)) {
     drawIntoCanvas { canvas ->
@@ -701,7 +702,7 @@ fun PixelWeatherAnimatedIcon(
         cy = this.size.height / 2f,
         size = iconDim * 0.90f,
         phase = phase,
-        withShadow = true,
+        withShadow = withShadow,
       )
     }
   }

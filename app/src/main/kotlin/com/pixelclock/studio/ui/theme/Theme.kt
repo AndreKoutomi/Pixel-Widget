@@ -32,6 +32,7 @@ fun resolveLockClockColors(
   monetGroup: MonetColorGroup = MonetColorGroup.TONAL_SPOT,
   wallpaperAnalysis: WallpaperZoneAnalysis? = null,
   systemMonet: SystemMonetPalette? = null,
+  highContrastLightBackdrop: Boolean = false,
 ): LockClockColors {
   val analysis = wallpaperAnalysis ?: WallpaperAdaptiveColorEngine.analyzeWidgetZone(context)
   val monet = systemMonet ?: WallpaperAdaptiveColorEngine.readSystemMonetPalette(context)
@@ -40,6 +41,7 @@ fun resolveLockClockColors(
     group = monetGroup,
     analysis = analysis,
     monet = monet,
+    highContrastLightBackdrop = highContrastLightBackdrop,
   )
 }
 

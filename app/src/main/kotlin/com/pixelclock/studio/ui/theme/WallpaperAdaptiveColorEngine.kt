@@ -342,25 +342,51 @@ object WallpaperAdaptiveColorEngine {
     context: Context,
     analysis: WallpaperZoneAnalysis,
     monet: SystemMonetPalette = readSystemMonetPalette(context),
-  ): List<MonetAdaptiveSwatch> = buildAdaptiveMonetGroups(analysis, monet)
+    highContrastLightBackdrop: Boolean = false,
+  ): List<MonetAdaptiveSwatch> = buildAdaptiveMonetGroups(analysis, monet, highContrastLightBackdrop)
 
   fun buildAdaptiveMonetGroups(
     analysis: WallpaperZoneAnalysis,
     monet: SystemMonetPalette,
+    highContrastLightBackdrop: Boolean = false,
   ): List<MonetAdaptiveSwatch> {
     val opaqueBackdrop = ColorUtils.setAlphaComponent(analysis.backdropColor, 255)
     return MonetColorGroup.entries.map { group ->
-      val resolved = resolveMonetGroupColors(group, analysis, monet)
+      val resolved = resolveMonetGroupColors(group, analysis, monet, highContrastLightBackdrop)
       val contrast = ColorUtils.calculateContrast(resolved.primary.toArgb(), opaqueBackdrop)
+      val isMono = group == MonetColorGroup.MONOCHROME
+      val isHighContrast = group == MonetColorGroup.HIGH_CONTRAST
       MonetAdaptiveSwatch(
         group = group,
         colors = resolved,
-        swatchTop = resolved.primary,
-        swatchBottomLeft = resolved.secondary,
-        swatchBottomRight = resolved.accent,
+        swatchTop = Color(toVividSwatchTone(resolved.primary.toArgb(), isMono, isHighContrast, highContrastLightBackdrop)),
+        swatchBottomLeft = Color(toVividSwatchTone(resolved.secondary.toArgb(), isMono, isHighContrast, highContrastLightBackdrop)),
+        swatchBottomRight = Color(toVividSwatchTone(resolved.accent.toArgb(), isMono, isHighContrast, highContrastLightBackdrop)),
         contrastRatio = contrast,
       )
     }
+  }
+
+  /**
+   * Keeps the exact Monet hue & saturation of the applied clock color while lifting overly dark
+   * light-wallpaper foregrounds into a legible picker range so tri-slice circles never look black
+   * on dark-mode studio cards.
+   */
+  private fun toVividSwatchTone(
+    argb: Int,
+    isMonochrome: Boolean,
+    isHighContrast: Boolean,
+    highContrastLightBackdrop: Boolean = false,
+  ): Int {
+    if (isHighContrast) return argb
+    val hsl = FloatArray(3).also { ColorUtils.colorToHSL(argb, it) }
+    if (isMonochrome) {
+      hsl[2] = if (highContrastLightBackdrop) 0.24f else hsl[2].coerceIn(0.32f, 0.88f)
+    } else {
+      hsl[1] = if (highContrastLightBackdrop) hsl[1].coerceAtLeast(0.45f) else hsl[1].coerceAtLeast(0.28f)
+      hsl[2] = if (highContrastLightBackdrop) hsl[2].coerceIn(0.28f, 0.44f) else hsl[2].coerceIn(0.42f, 0.78f)
+    }
+    return ColorUtils.HSLToColor(hsl)
   }
 
   /**
@@ -372,70 +398,103 @@ object WallpaperAdaptiveColorEngine {
     group: MonetColorGroup,
     analysis: WallpaperZoneAnalysis,
     monet: SystemMonetPalette = readSystemMonetPalette(context),
-  ): LockClockColors = resolveMonetGroupColors(group, analysis, monet)
+    highContrastLightBackdrop: Boolean = false,
+  ): LockClockColors = resolveMonetGroupColors(group, analysis, monet, highContrastLightBackdrop)
 
   fun resolveMonetGroupColors(
     group: MonetColorGroup,
     analysis: WallpaperZoneAnalysis,
     monet: SystemMonetPalette,
+    highContrastLightBackdrop: Boolean = false,
   ): LockClockColors {
-    val backdrop = ColorUtils.setAlphaComponent(analysis.backdropColor, 255)
+    val rawBackdrop = ColorUtils.setAlphaComponent(analysis.backdropColor, 255)
+    val backdrop = if (highContrastLightBackdrop && ColorUtils.calculateLuminance(rawBackdrop) < 0.50) {
+      0xFFF2EFEA.toInt()
+    } else {
+      rawBackdrop
+    }
     val whiteContrast = ColorUtils.calculateContrast(android.graphics.Color.WHITE, backdrop)
     val darkContrast = ColorUtils.calculateContrast(0xFF0E1117.toInt(), backdrop)
-    val prefersDarkFg = if (analysis.isExactPixelSample) {
+    val prefersDarkFg = if (highContrastLightBackdrop) {
+      true
+    } else if (analysis.isExactPixelSample) {
       darkContrast > whiteContrast
     } else {
       analysis.prefersDarkForeground
     }
 
-    val complexityBoost = (analysis.contrastComplexity * 0.8).coerceIn(0.0, 0.8)
-    val basePrimaryContrast = if (group == MonetColorGroup.HIGH_CONTRAST) 6.5 else 4.6
-    val primaryMinContrast = basePrimaryContrast + complexityBoost
-    val secondaryMinContrast = (if (group == MonetColorGroup.HIGH_CONTRAST) 5.5 else 4.0) + complexityBoost * 0.6
-    val accentMinContrast = 4.2 + complexityBoost * 0.6
+    val complexityBoost = (analysis.contrastComplexity * 0.45).coerceIn(0.0, 0.45)
+    val isMonochrome = group == MonetColorGroup.MONOCHROME
+    val isSpritz = group == MonetColorGroup.SPRITZ
+    val isHighContrast = group == MonetColorGroup.HIGH_CONTRAST
 
-    // Generate rich, visibly distinct Monet seeds per group
+    // Large clock typography (WCAG Large Text >= 3.0:1) preserves vivid Monet chroma & hue.
+    // When [highContrastLightBackdrop] is active, deepen Monet tones toward strong contrast (>= 6.0:1)
+    // specifically tailored for bright/light wallpapers while keeping each group's signature hue.
+    val primaryMinContrast = when {
+      isHighContrast -> 8.0
+      highContrastLightBackdrop -> if (isSpritz) 5.2 else 6.4
+      isMonochrome -> 5.2 + complexityBoost
+      isSpritz -> 2.85 + complexityBoost * 0.35
+      else -> 3.35 + complexityBoost
+    }
+    val secondaryMinContrast = when {
+      isHighContrast -> 6.5
+      highContrastLightBackdrop -> if (isSpritz) 4.6 else 5.4
+      isMonochrome -> 4.2 + complexityBoost * 0.6
+      isSpritz -> 2.75 + complexityBoost * 0.3
+      else -> 3.05 + complexityBoost * 0.6
+    }
+    val accentMinContrast = when {
+      isHighContrast -> 5.8
+      highContrastLightBackdrop -> if (isSpritz) 4.8 else 5.6
+      isMonochrome -> 4.6
+      isSpritz -> 2.85 + complexityBoost * 0.3
+      else -> 3.15 + complexityBoost * 0.6
+    }
+
+    // Generate genuinely distinct, vivid Monet palettes per group
     val (seedPrimary, seedSecondary, seedAccent, satBoost) = when (group) {
       MonetColorGroup.TONAL_SPOT -> Quad(
-        if (prefersDarkFg) monet.a1Deep else monet.a1Light,
-        if (prefersDarkFg) monet.a2Deep else monet.a1Mid,
-        if (prefersDarkFg) monet.a3Deep else monet.a3Light,
-        0.08f,
+        if (prefersDarkFg) ColorUtils.blendARGB(monet.a1Mid, monet.a1Deep, 0.48f) else monet.a1Light,
+        if (prefersDarkFg) ColorUtils.blendARGB(monet.a2Mid, monet.a2Deep, 0.42f) else monet.a1Mid,
+        if (prefersDarkFg) ColorUtils.blendARGB(monet.a3Mid, monet.a3Deep, 0.45f) else monet.a3Light,
+        0.16f,
       )
 
       MonetColorGroup.EXPRESSIVE -> Quad(
-        if (prefersDarkFg) rotateHue(monet.a3Deep, -22f) else rotateHue(monet.a3Light, -22f),
-        if (prefersDarkFg) monet.a1Deep else monet.a3Mid,
-        if (prefersDarkFg) monet.a2Deep else monet.a2Light,
-        0.22f,
-      )
-
-      MonetColorGroup.VIBRANT -> Quad(
-        boostSaturation(monet.a1Mid, 0.34f),
-        boostSaturation(monet.a3Mid, 0.30f),
-        boostSaturation(monet.a2Mid, 0.28f),
+        rotateHue(if (prefersDarkFg) monet.a3Mid else monet.a3Light, -32f),
+        rotateHue(if (prefersDarkFg) monet.a1Mid else monet.a1Light, 18f),
+        rotateHue(if (prefersDarkFg) monet.a2Mid else monet.a2Light, -18f),
         0.30f,
       )
 
+      MonetColorGroup.VIBRANT -> Quad(
+        boostSaturation(monet.a1Mid, 0.42f),
+        boostSaturation(monet.a3Mid, 0.40f),
+        boostSaturation(monet.a2Mid, 0.38f),
+        0.38f,
+      )
+
       MonetColorGroup.FRUIT_SALAD -> Quad(
-        if (prefersDarkFg) monet.a1Deep else monet.a1Light,
-        if (prefersDarkFg) rotateHue(monet.a1Deep, 145f) else rotateHue(monet.a1Mid, 145f),
-        if (prefersDarkFg) monet.a3Deep else monet.a3Light,
-        0.24f,
+        boostSaturation(if (prefersDarkFg) monet.a1Mid else monet.a1Light, 0.25f),
+        boostSaturation(rotateHue(monet.a1Mid, 165f), 0.38f),
+        boostSaturation(rotateHue(monet.a1Mid, 75f), 0.32f),
+        0.34f,
       )
 
       MonetColorGroup.SPRITZ -> Quad(
-        if (prefersDarkFg) monet.a2Deep else monet.a2Light,
-        if (prefersDarkFg) monet.n2Dark else monet.n2Light,
-        if (prefersDarkFg) monet.a1Deep else monet.a1Light,
-        0.0f,
+        if (prefersDarkFg) monet.a2Mid else monet.a2Light,
+        if (prefersDarkFg) monet.n2Mid else monet.n2Light,
+        if (prefersDarkFg) monet.a1Mid else monet.a1Light,
+        -0.08f,
       )
 
       MonetColorGroup.CONTENT -> Quad(
-        analysis.secondaryBackdropColor,
-        rotateHue(analysis.secondaryBackdropColor, 28f),
-        rotateHue(analysis.backdropColor, -28f),
-        0.18f,
+        boostSaturation(analysis.secondaryBackdropColor, 0.22f),
+        boostSaturation(rotateHue(analysis.secondaryBackdropColor, 38f), 0.24f),
+        boostSaturation(rotateHue(analysis.backdropColor, -38f), 0.26f),
+        0.24f,
       )
 
       MonetColorGroup.MONOCHROME -> Quad(
@@ -447,14 +506,19 @@ object WallpaperAdaptiveColorEngine {
 
       MonetColorGroup.HIGH_CONTRAST -> Quad(
         if (prefersDarkFg) 0xFF0B0E14.toInt() else 0xFFFFFFFF.toInt(),
-        if (prefersDarkFg) monet.a1Dark else monet.a1Light,
+        if (prefersDarkFg) monet.a1Deep else monet.a1Light,
         if (prefersDarkFg) monet.a3Deep else monet.a3Light,
-        0.10f,
+        0.18f,
       )
     }
 
-    val isMonochrome = group == MonetColorGroup.MONOCHROME
-    val isSpritz = group == MonetColorGroup.SPRITZ
+    val minChromaticLightness = when {
+      isMonochrome || isHighContrast -> 0.05f
+      highContrastLightBackdrop -> if (isSpritz) 0.18f else 0.12f
+      isSpritz -> 0.32f
+      else -> 0.24f
+    }
+    val hcSatDelta = if (highContrastLightBackdrop && !isMonochrome) 0.16f else 0f
 
     val adaptedPrimary = enforceExpressiveContrast(
       seedColor = seedPrimary,
@@ -463,10 +527,11 @@ object WallpaperAdaptiveColorEngine {
       minContrast = primaryMinContrast,
       saturationBoost = when {
         isMonochrome -> 0f
-        isSpritz -> -0.10f
-        else -> satBoost
+        isSpritz -> -0.08f + hcSatDelta
+        else -> satBoost + hcSatDelta
       },
       keepNeutral = isMonochrome,
+      minDarkLightness = minChromaticLightness,
     )
     val adaptedSecondary = enforceExpressiveContrast(
       seedColor = seedSecondary,
@@ -475,10 +540,11 @@ object WallpaperAdaptiveColorEngine {
       minContrast = secondaryMinContrast,
       saturationBoost = when {
         isMonochrome -> 0f
-        isSpritz -> -0.05f
-        else -> satBoost + 0.06f
+        isSpritz -> -0.06f + hcSatDelta
+        else -> satBoost + 0.08f + hcSatDelta
       },
       keepNeutral = isMonochrome,
+      minDarkLightness = minChromaticLightness,
     )
     val adaptedAccent = enforceExpressiveContrast(
       seedColor = seedAccent,
@@ -487,10 +553,11 @@ object WallpaperAdaptiveColorEngine {
       minContrast = accentMinContrast,
       saturationBoost = when {
         isMonochrome -> 0f
-        isSpritz -> -0.05f
-        else -> satBoost + 0.10f
+        isSpritz -> -0.04f + hcSatDelta
+        else -> satBoost + 0.12f + hcSatDelta
       },
       keepNeutral = isMonochrome,
+      minDarkLightness = minChromaticLightness,
     )
 
     return LockClockColors(
@@ -515,7 +582,7 @@ object WallpaperAdaptiveColorEngine {
   /**
    * Preserves the Expressive hue & rich chroma while shifting lightness ONLY as much as
    * necessary in the higher-contrast polarity until [minContrast] is satisfied.
-   * Evaluates both light and dark poles so it never produces muddy low-contrast greys.
+   * Respects [minDarkLightness] on chromatic groups so light wallpapers never crush colors into black.
    */
   private fun enforceExpressiveContrast(
     seedColor: Int,
@@ -524,28 +591,37 @@ object WallpaperAdaptiveColorEngine {
     minContrast: Double,
     saturationBoost: Float,
     keepNeutral: Boolean,
+    minDarkLightness: Float = 0.22f,
   ): Int {
     val opaqueBackdrop = ColorUtils.setAlphaComponent(backdropColor, 255)
     val baseHsl = FloatArray(3).also { ColorUtils.colorToHSL(seedColor, it) }
 
     if (keepNeutral) {
-      baseHsl[1] = baseHsl[1].coerceAtMost(0.06f)
-    } else if (saturationBoost != 0f && baseHsl[1] > 0.04f) {
-      baseHsl[1] = (baseHsl[1] + saturationBoost).coerceIn(0.24f, 0.94f)
+      baseHsl[1] = baseHsl[1].coerceAtMost(0.05f)
+    } else if (baseHsl[1] > 0.04f) {
+      val minSat = if (saturationBoost < 0f) 0.18f else 0.34f
+      val maxSat = if (saturationBoost < 0f) 0.42f else 0.94f
+      baseHsl[1] = (baseHsl[1] + saturationBoost).coerceIn(minSat, maxSat)
     }
 
     fun searchDirection(goDark: Boolean): Pair<Int, Double> {
       val hsl = baseHsl.copyOf()
-      hsl[2] = if (goDark) hsl[2].coerceAtMost(0.45f) else hsl[2].coerceAtLeast(0.62f)
+      hsl[2] = if (goDark) {
+        hsl[2].coerceIn(minDarkLightness, 0.48f)
+      } else {
+        hsl[2].coerceIn(0.64f, 0.92f)
+      }
       var candidate = ColorUtils.HSLToColor(hsl)
       var contrast = ColorUtils.calculateContrast(candidate, opaqueBackdrop)
       var steps = 0
-      while (contrast < minContrast && steps < 24) {
-        hsl[2] = if (goDark) {
-          (hsl[2] - 0.025f).coerceAtLeast(0.05f)
+      while (contrast < minContrast && steps < 20) {
+        val nextL = if (goDark) {
+          (hsl[2] - 0.022f).coerceAtLeast(minDarkLightness)
         } else {
-          (hsl[2] + 0.025f).coerceAtMost(0.96f)
+          (hsl[2] + 0.022f).coerceAtMost(0.95f)
         }
+        if (abs(nextL - hsl[2]) < 0.001f) break
+        hsl[2] = nextL
         candidate = ColorUtils.HSLToColor(hsl)
         contrast = ColorUtils.calculateContrast(candidate, opaqueBackdrop)
         steps++
@@ -561,13 +637,12 @@ object WallpaperAdaptiveColorEngine {
     val opposite = searchDirection(goDark = !prefersDarkForeground)
     val winner = if (opposite.second > preferred.second) opposite else preferred
 
-    // If neither saturated variant hits minContrast (e.g. bright mid-red), deepen/brighten
-    // strictly along the winning pole—never across into opposite grey.
-    if (winner.second < 4.5) {
+    // Only blend toward extreme black/white if contrast is genuinely poor (< 2.6)
+    if (winner.second < 2.6) {
       val whiteContrast = ColorUtils.calculateContrast(android.graphics.Color.WHITE, opaqueBackdrop)
       val blackContrast = ColorUtils.calculateContrast(0xFF0A0D12.toInt(), opaqueBackdrop)
       val extreme = if (whiteContrast >= blackContrast) android.graphics.Color.WHITE else 0xFF0A0D12.toInt()
-      val blended = ColorUtils.blendARGB(winner.first, extreme, 0.55f)
+      val blended = ColorUtils.blendARGB(winner.first, extreme, 0.42f)
       return if (ColorUtils.calculateContrast(blended, opaqueBackdrop) >= winner.second) blended else extreme
     }
 

@@ -1,0 +1,50 @@
+<resources>
+    <string name="app_name">Pixel Widget</string>
+    <string name="widget_description">Widgets de reloj y clima Material Expressive para tu pantalla de inicio</string>
+
+    <!-- Navigation & Hub -->
+    <string name="hub_home_screen">Pantalla de inicio</string>
+    <string name="hub_apply">Aplicar</string>
+    <string name="hub_apply_success">Aplicado</string>
+    <string name="hub_applied">Aplicado en la pantalla</string>
+    <string name="hub_save_changes">Guardar cambios</string>
+    <string name="hub_add_to_screen">Añadir a la pantalla</string>
+    <string name="hub_saving">Guardando…</string>
+
+    <!-- Menu Rows -->
+    <string name="menu_presets_title">Ajustes preestablecidos</string>
+    <string name="menu_presets_subtitle">8 temas completos aplicables en 1 toque</string>
+    <string name="menu_style_title">Estilo de reloj</string>
+    <string name="menu_fonts_title">Fuente y grosor</string>
+    <string name="menu_colors_title">Colores Monet</string>
+    <string name="menu_layout_title">Diseño y tamaño</string>
+    <string name="menu_weather_title">Clima en vivo</string>
+    <string name="menu_options_title">Opciones y sistema</string>
+    <string name="menu_updates_title">Actualizaciones</string>
+    <string name="menu_about_title">Acerca de y legal</string>
+
+    <!-- Language -->
+    <string name="lang_section_title">Idioma de la aplicación</string>
+    <string name="lang_section_subtitle">Cambia el idioma de la interfaz, las fechas y el clima del widget</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Bienvenido a Pixel Widget</string>
+    <string name="onboarding_subtitle">Configura tu widget Material Expressive en 2 pasos rápidos.</string>
+    <string name="onboarding_step1_title">1. Coloca tu primer widget</string>
+    <string name="onboarding_step1_desc">Añade Pixel Widget directamente a tu pantalla de inicio con un toque.</string>
+    <string name="onboarding_step1_action">Colocar widget</string>
+    <string name="onboarding_step2_title">2. Actualización exacta de la hora</string>
+    <string name="onboarding_step2_desc">Permite alarmas exactas y desactiva la restricción de batería para mantener la hora sincronizada.</string>
+    <string name="onboarding_alarm_ok">Alarmas exactas permitidas</string>
+    <string name="onboarding_alarm_fix">Permitir alarmas</string>
+    <string name="onboarding_battery_ok">Batería sin restricciones</string>
+    <string name="onboarding_battery_fix">Desactivar límite</string>
+    <string name="onboarding_done">Empezar</string>
+    <string name="onboarding_skip">Omitir</string>
+
+    <!-- Export / Import JSON -->
+    <string name="backup_title">Copia de seguridad y compartir (JSON)</string>
+    <string name="backup_desc">Exporta tu configuración actual como archivo .json o importa un tema guardado.</string>
+    <string name="backup_export">Exportar (.json)</string>
+    <string name="backup_import">Importar (.json)</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="cloud_group">
+                <path android:pathData="M13,16 a3,3 0 0,1 0,6 H7 a5,5 0 1,1 4.9,-6 z" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+            </group>
+            <group android:name="moon_group" android:pivotX="16" android:pivotY="9">
+                <path android:pathData="M18.376,14.512 a6,6 0 0,0 3.461,-4.127 c0.148,-0.625 -0.659,-0.97 -1.248,-0.714 a4,4 0 0,1 -5.259,-5.26 c0.255,-0.589 -0.09,-1.395 -0.716,-1.248 a6,6 0 0,0 -4.594,5.36" android:strokeColor="#FFFFFFFF" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="moon_group">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.0326" android:value="-12" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.0652" android:value="10" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.0978" android:value="-4" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.1304" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="cloud_group">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="5750" android:repeatCount="infinite">
+                <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0" />
+                    <keyframe android:fraction="0.0457" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.0913" android:value="-0.5" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.1304" android:value="0" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="0" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>
